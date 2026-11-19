@@ -1,3 +1,7 @@
+1 - Luca
+2 - 
+3 - 
+
 # Tarefas
 
 ## Feito
