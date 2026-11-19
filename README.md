@@ -4,9 +4,7 @@ Sistema academico para modelagem e persistencia de informacoes relacionadas a ex
 
 ## Objetivo
 
-O projeto transforma regras de negocio de um dominio de expedicoes cientificas em um modelo orientado a objetos Java, com mapeamento objeto-relacional usando Jakarta Persistence/JPA, Hibernate ORM e PostgreSQL.
-
-Atualmente a aplicacao roda pelo console e permite popular o banco com dados iniciais, executar consultas do dominio e gerar um relatorio com uma amostra das buscas implementadas.
+O projeto utiliza Spring Boot e mapeamento objeto-relacional com Jakarta Persistence/JPA, Hibernate ORM e PostgreSQL para uma API de expedicoes cientificas.
 
 ## Dominio
 
@@ -29,7 +27,14 @@ O sistema representa uma organizacao de pesquisa ambiental responsavel por exped
 
 - Java 25
 - Maven Wrapper com Apache Maven 3.9.16
-- Jakarta Persistence/JPA 3.2
+- Spring Boot 4.1.2
+- Spring Web
+- Spring Data JPA
+- Spring Security e JWT
+- Jakarta Bean Validation
+- springdoc-openapi 3.2.0 e Swagger UI
+- ModelMapper
+- Jakarta Persistence/JPA
 - Hibernate ORM
 - PostgreSQL
 - Narayana JTA
@@ -38,7 +43,7 @@ O sistema representa uma organizacao de pesquisa ambiental responsavel por exped
 - Docker Compose
 - Git
 
-Jakarta Persistence/JPA define a especificacao usada para persistencia. Hibernate ORM e o provider JPA. PostgreSQL e o banco de dados local. Narayana JTA fornece a transacao JTA usada no seed, e Lombok reduz boilerplate nas entidades e embeddables.
+Jakarta Persistence/JPA define a especificacao usada para persistencia. Hibernate ORM e o provider JPA. PostgreSQL e o banco de dados local, e Lombok reduz boilerplate nas entidades e embeddables.
 
 ## Implementacao atual
 
@@ -50,15 +55,15 @@ O projeto ja contem:
 - heranca JPA `JOINED` em `Pessoa`, com subclasses `Pesquisador` e `GuiaEspeleologia`;
 - relacionamentos JPA `OneToOne`, `OneToMany`, `ManyToOne` e `ManyToMany`;
 - campos binarios mapeados com `@Lob` para arquivos, mapas e fotografias;
-- `persistence.xml` com a unidade `caveresearchPU`;
+- configuracao de conexao em `application.properties`;
 - `orm.xml` com named queries;
 - repositories com consultas JPQL, `JOIN FETCH`, projections e downloads de campos binarios;
 - DTO `ExpedicaoResumo` para consulta projetada;
-- seed de dados em `DatabaseSeeder`;
-- menu de console em `Application`;
+- codigo de carga de dados em `DatabaseSeeder`;
+- inicializacao Spring Boot em `Application`;
 - documentacao de modelagem e consultas em `docs/`.
 
-Ainda nao ha API REST, controllers web, camada de services separada, migrations ou testes automatizados. O schema local e atualizado pelo Hibernate via `hibernate.hbm2ddl.auto=update`.
+Os endpoints REST ainda nao foram implementados. O schema local e atualizado pelo Hibernate via `spring.jpa.hibernate.ddl-auto=update`.
 
 ## Documentacao
 
@@ -111,7 +116,7 @@ O comando `docker compose down -v` apaga os dados locais armazenados no volume d
 
 ## Configuracao JPA
 
-`JpaUtil` centraliza a criacao do `EntityManagerFactory` e usa a unidade de persistencia `caveresearchPU`.
+A conexao e configurada em `src/main/resources/application.properties`.
 
 Por padrao, a conexao usa:
 
@@ -158,30 +163,18 @@ br.edu.ifpb.caveresearch.Application
 Tambem e possivel executar pelo Maven:
 
 ```bash
-.\mvnw.cmd exec:java -Dexec.mainClass="br.edu.ifpb.caveresearch.Application"
+.\mvnw.cmd spring-boot:run
 ```
 
 No Linux/macOS:
 
 ```bash
-./mvnw exec:java -Dexec.mainClass="br.edu.ifpb.caveresearch.Application"
+./mvnw spring-boot:run
 ```
 
-## Menu da aplicacao
+## Documentacao da API
 
-A aplicacao de console disponibiliza consultas individuais e tarefas auxiliares. As principais opcoes sao:
+Com a aplicacao em execucao, acesse:
 
-- listar expedicoes por periodo e situacao;
-- carregar detalhes de uma expedicao com participantes;
-- listar coletas e amostras;
-- buscar cavernas por id, municipio e permissao de acesso;
-- listar equipamentos disponiveis por periodo;
-- consultar historico de movimentacao de equipamento;
-- buscar pesquisadores por area, coletas e bolsa acima da media;
-- consultar planos de seguranca, relatorios finais e setores;
-- gerar um relatorio com uma amostra de cada busca;
-- popular o banco com dados iniciais.
-
-Use a opcao `20` para popular o banco. O seed e ignorado quando ja existem pessoas cadastradas.
-
-Use a opcao `19` para gerar o relatorio consolidado das consultas implementadas.
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- OpenAPI: http://localhost:8080/v3/api-docs
