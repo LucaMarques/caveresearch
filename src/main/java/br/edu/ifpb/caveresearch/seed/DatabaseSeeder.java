@@ -1,5 +1,7 @@
 package br.edu.ifpb.caveresearch.seed;
 
+// TODO [2]: Adaptar a carga inicial ao Spring e preparar a demonstracao.
+
 import br.edu.ifpb.caveresearch.model.embeddable.Endereco;
 import br.edu.ifpb.caveresearch.model.embeddable.Localizacao;
 import br.edu.ifpb.caveresearch.model.entity.Amostra;

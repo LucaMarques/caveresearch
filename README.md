@@ -63,7 +63,7 @@ O projeto ja contem:
 - inicializacao Spring Boot em `Application`;
 - documentacao de modelagem e consultas em `docs/`.
 
-Os endpoints REST ainda nao foram implementados. O schema local e atualizado pelo Hibernate via `spring.jpa.hibernate.ddl-auto=update`.
+O endpoint de autenticacao emite tokens JWT. Os CRUDs REST estao em desenvolvimento. O schema local e atualizado pelo Hibernate via `spring.jpa.hibernate.ddl-auto=update`.
 
 ## Documentacao
 
@@ -178,3 +178,23 @@ Com a aplicacao em execucao, acesse:
 
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - OpenAPI: http://localhost:8080/v3/api-docs
+
+## Autenticacao
+
+Configure as variaveis de ambiente da aplicacao antes de inicia-la:
+
+- `JWT_SECRET`: chave secreta com pelo menos 32 bytes;
+- `ADMIN_LOGIN`: login do administrador inicial;
+- `ADMIN_PASSWORD`: senha inicial com pelo menos 12 caracteres e no maximo 72 bytes.
+
+O administrador inicial e criado somente quando nao existem usuarios cadastrados. As senhas sao armazenadas com BCrypt. Defina essas variaveis no ambiente do processo Java; o arquivo `.env` do Docker Compose nao e carregado automaticamente pela aplicacao.
+
+Envie `POST /api/autenticacao/login` com `Content-Type: application/json`:
+
+```json
+{ "login": "seu-login", "senha": "sua-senha" }
+```
+
+A resposta contem `accessToken`, `tokenType` e `expiresIn` (segundos). Envie o token no cabecalho `Authorization: Bearer <token>` ou pelo botao Authorize do Swagger.
+
+As tarefas e o andamento estao em [todo.md](todo.md).
