@@ -1,6 +1,6 @@
-# Estudo para a apresentacao - cavernas
+# Estudo para a apresentacao - cavernas e setores
 
-Este documento acompanha a primeira parte da tarefa 1: o CRUD de cavernas. Os outros recursos e o tratamento global de erros continuam no [todo.md](../todo.md).
+Este documento acompanha os CRUDs de cavernas e setores da tarefa 1. Os outros recursos e o tratamento global de erros continuam no [todo.md](../todo.md).
 
 ## Caminho de uma requisicao
 
@@ -67,3 +67,34 @@ Dados invalidos devem produzir 400. Codigo ambiental duplicado e exclusao que vi
 - Aula 12: arquitetura em camadas, `JpaRepository` e transacoes.
 - Aulas 13 e 14: Spring Security, autorizacao por perfil e JWT.
 - Aula 15: anotacoes OpenAPI e uso do Bearer no Swagger.
+
+## Setores de pesquisa
+
+Um setor pertence a uma caverna. O pedido envia `idCaverna`; o servico busca essa caverna antes de salvar. Se ela nao existir, retorna 404. A entidade responsavel pela chave estrangeira e `SetorPesquisa`, pois nela esta o `@ManyToOne` com `@JoinColumn`. Ao trocar a caverna, o servico tambem atualiza as listas de setores das duas cavernas dentro da transacao.
+
+O `SetorPesquisaMapper` usa ModelMapper para copiar os atributos do pedido. O identificador do setor e a associacao com a caverna sao ignorados nesse mapeamento: o identificador e gerado pelo banco, e a caverna e carregada pelo servico. A resposta mostra apenas `idCaverna`, sem expor o grafo das entidades.
+
+| Metodo | Caminho | Resultado | Perfil |
+| --- | --- | --- | --- |
+| POST | `/api/setores-pesquisa` | 201 e `Location`; 400 ou 404 para dados invalidos ou caverna inexistente | PESQUISADOR ou ADMINISTRADOR |
+| GET | `/api/setores-pesquisa?page=0&size=10&sort=denominacao,asc` | 200 e pagina | CONSULTA, PESQUISADOR ou ADMINISTRADOR |
+| GET | `/api/setores-pesquisa/{id}` | 200 ou 404 | CONSULTA, PESQUISADOR ou ADMINISTRADOR |
+| PUT | `/api/setores-pesquisa/{id}` | 200 ou 404; substitui os dados | PESQUISADOR ou ADMINISTRADOR |
+| DELETE | `/api/setores-pesquisa/{id}` | 204, 404 ou 409 | PESQUISADOR ou ADMINISTRADOR |
+
+Para demonstrar, crie uma caverna, use seu identificador no JSON abaixo e crie um setor. Liste, consulte, atualize e remova o setor pelo Swagger. Teste uma caverna inexistente, dados invalidos e a troca para outra caverna existente. Se houver coletas ou expedicoes vinculadas, a exclusao pode resultar em 409. O formato global de erros continua pendente na tarefa 3.
+
+```json
+{
+  "denominacao": "Salao Principal",
+  "dificuldade": "BAIXO",
+  "profundidadeMaxima": 36.20,
+  "extensaoAproximada": 410.00,
+  "descricao": "Setor utilizado para observacao cientifica.",
+  "riscoInundacao": false,
+  "situacaoSetor": "SECO",
+  "idCaverna": 1
+}
+```
+
+Os valores aceitos para `dificuldade` sao `BAIXO`, `MODERADO`, `ALTO` e `EXTREMO`; para `situacaoSetor`, sao `SECO`, `MOLHADO`, `ALAGADO`, `INSTAVEL` e `INTERDITADO`. O cliente deve substituir `idCaverna` por um identificador existente.

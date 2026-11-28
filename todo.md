@@ -12,6 +12,7 @@
 - Login com usuario persistido, BCrypt e emissao e validacao de JWT.
 - Criacao inicial opcional de administrador por variaveis de ambiente.
 - CRUD de cavernas com DTOs, validacao, paginacao, permissoes e documentacao basica no Swagger; compilado, aguardando verificacao manual com PostgreSQL.
+- CRUD de setores de pesquisa com associacao a caverna, validacao, paginacao e permissoes; aguardando verificacao manual com PostgreSQL.
 
 ## Permissoes
 
@@ -24,12 +25,12 @@ A configuracao HTTP aplica essas regras gerais. Os endpoints futuros devem decla
 
 ## Pendente
 
-Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. Os demais CRUDs devem ser conferidos individualmente; cavernas possui operacoes HTTP implementadas. Cada responsavel deve aplicar e testar `@PreAuthorize` em todas as operacoes dos seus recursos, incluindo consultas, alteracoes e arquivos.
+Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. Os demais CRUDs devem ser conferidos individualmente; cavernas e setores de pesquisa possuem operacoes HTTP implementadas. Cada responsavel deve aplicar e testar `@PreAuthorize` em todas as operacoes dos seus recursos, incluindo consultas, alteracoes e arquivos.
 
 ### 1
 
 - [ ] Verificar manualmente o CRUD de caverna com PostgreSQL e integrar o tratamento global de erros quando estiver disponivel.
-- [ ] CRUD de setor de pesquisa e suas associacoes.
+- [ ] Verificar manualmente o CRUD de setor de pesquisa e suas associacoes com PostgreSQL.
 - [ ] CRUD de plano de seguranca e arquivos.
 - [ ] CRUD de autorizacao ambiental e arquivos.
 - [ ] CRUD de relatorio final e arquivos.
@@ -52,7 +53,7 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 - [ ] CRUD de amostra.
 - [ ] CRUD de equipamento.
 - [ ] CRUD de movimentacao de equipamento.
-- [ ] Tratamento global de erros, validacao, respostas 401/403 e testes da seguranca; integrar os erros de cavernas e substituir seu tratamento local de conflito.
+- [ ] Tratamento global de erros, validacao, respostas 401/403 e testes da seguranca; integrar os erros de cavernas e setores e substituir seus tratamentos locais de conflito.
 - [ ] Revisar e testar as permissoes em todas as operacoes e aplicar `@PreAuthorize` em todos os endpoints sob sua responsabilidade.
 - [ ] Criar gerenciamento de usuarios e perfis restrito a administradores.
 
