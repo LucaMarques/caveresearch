@@ -17,6 +17,11 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import br.edu.ifpb.caveresearch.exception.ErrorResponse;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springdoc.core.annotations.ParameterObject;
+
 import java.net.URI;
 import java.util.List;
 
@@ -88,17 +93,17 @@ public class EquipamentoController {
         return ResponseEntity.created(uri).body(salvo);
     }
 
-    @Operation(summary = "Listar todos os equipamentos")
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Equipamentos listados com sucesso"
-            )
-    })
+    @Operation(summary = "Listar equipamentos com paginação e ordenação")
+    @ApiResponse(
+            responseCode = "200",
+            description = "Equipamentos listados com sucesso"
+    )
     @GetMapping
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
-    public ResponseEntity<List<EquipamentoResponseDTO>> listar() {
-        return ResponseEntity.ok(service.listar());
+    public ResponseEntity<Page<EquipamentoResponseDTO>> listar(
+            @ParameterObject @PageableDefault(size = 10, sort = "idEquipamento")
+            Pageable pageable) {
+        return ResponseEntity.ok(service.listar(pageable));
     }
 
     @Operation(summary = "Buscar equipamento por ID")

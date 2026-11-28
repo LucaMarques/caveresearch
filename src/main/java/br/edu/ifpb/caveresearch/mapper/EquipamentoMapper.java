@@ -12,6 +12,26 @@ public class EquipamentoMapper {
 
     private final ModelMapper mapper = new ModelMapper();
 
+    public EquipamentoMapper() {
+        mapper.createTypeMap(EquipamentoRequestDTO.class, Equipamento.class
+        ).setConverter(context -> {
+
+            EquipamentoRequestDTO dto = context.getSource();
+
+            return Equipamento.builder()
+                    .codigoPatrimonial(dto.codigoPatrimonial())
+                    .nomeEquipamento(dto.nomeEquipamento())
+                    .tipoEquipamento(dto.tipoEquipamento())
+                    .fabricante(dto.fabricante())
+                    .valorAquisicao(dto.valorAquisicao())
+                    .dataCompra(dto.dataCompra())
+                    .dataUltimaManutencao(dto.dataUltimaManutencao())
+                    .situacaoEquipamento(dto.situacaoEquipamento())
+                    .exigeCalibracao(dto.exigeCalibracao())
+                    .build();
+        });
+    }
+
     public Equipamento toEntity(EquipamentoRequestDTO dto) {
         return mapper.map(dto, Equipamento.class);
     }
