@@ -50,6 +50,11 @@ public class SetorPesquisaService {
     public SetorPesquisaResponse atualizar(Long id, SetorPesquisaRequest request) {
         SetorPesquisa setor = encontrar(id);
         Caverna novaCaverna = encontrarCaverna(request.getIdCaverna());
+        if (!setor.getCaverna().getIdCaverna().equals(novaCaverna.getIdCaverna())
+                && setores.existsByIdSetorAndExpedicoesIsNotEmpty(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Nao e possivel trocar a caverna de um setor vinculado a expedicoes");
+        }
         mapper.atualizar(request, setor);
         if (!setor.getCaverna().getIdCaverna().equals(novaCaverna.getIdCaverna())) {
             setor.getCaverna().getSetores().remove(setor);

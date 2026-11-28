@@ -1,5 +1,8 @@
 package br.edu.ifpb.caveresearch.service;
 
+import br.edu.ifpb.caveresearch.dto.amostra.AmostraRequest;
+import br.edu.ifpb.caveresearch.dto.amostra.AmostraResponse;
+import br.edu.ifpb.caveresearch.mapper.AmostraMapper;
 import br.edu.ifpb.caveresearch.exception.ConflictException;
 import br.edu.ifpb.caveresearch.exception.InvalidDataException;
 import br.edu.ifpb.caveresearch.exception.ResourceNotFoundException;
@@ -9,10 +12,8 @@ import br.edu.ifpb.caveresearch.repository.spring.AmostraJpaRepository;
 import br.edu.ifpb.caveresearch.repository.spring.ColetaCientificaJpaRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AmostraService {
@@ -31,7 +32,7 @@ public class AmostraService {
     }
 
     @Transactional
-    public AmostraResponseDTO cadastrar(AmostraRequestDTO dto) {
+    public AmostraResponse cadastrar(AmostraRequest dto) {
 
         validarDados(dto);
 
@@ -54,14 +55,14 @@ public class AmostraService {
     }
 
     @Transactional(readOnly = true)
-    public Page<AmostraResponseDTO> listar(Pageable pageable) {
+    public Page<AmostraResponse> listar(Pageable pageable) {
 
         return repository.findAll(pageable)
                 .map(mapper::toDTO);
     }
 
     @Transactional(readOnly = true)
-    public AmostraResponseDTO buscarPorId(Long id) {
+    public AmostraResponse buscarPorId(Long id) {
 
         Amostra amostra = encontrar(id);
 
@@ -69,8 +70,8 @@ public class AmostraService {
     }
 
     @Transactional
-    public AmostraResponseDTO atualizar(
-            Long id, AmostraRequestDTO dto) {
+    public AmostraResponse atualizar(
+            Long id, AmostraRequest dto) {
 
         Amostra amostra = encontrar(id);
 
@@ -123,7 +124,7 @@ public class AmostraService {
                 ));
     }
 
-    private void validarDados(AmostraRequestDTO dto) {
+    private void validarDados(AmostraRequest dto) {
 
         if (dto.massaOuVolume() == null
                 || dto.massaOuVolume().signum() <= 0) {

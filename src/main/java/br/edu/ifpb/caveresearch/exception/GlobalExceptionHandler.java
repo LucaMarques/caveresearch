@@ -1,8 +1,6 @@
 package br.edu.ifpb.caveresearch.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.apache.coyote.Response;
-import org.modelmapper.ValidationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -13,12 +11,12 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.server.ResponseStatusException;
 
-import javax.naming.AuthenticationException;
-import java.nio.file.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.access.AccessDeniedException;
 import java.time.Instant;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -111,7 +109,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponse> handleFileSize(MaxUploadSizeExceededException ex, HttpServletRequest request) {
         return buildResponse(
-                HttpStatus.PAYLOAD_TOO_LARGE,
+                HttpStatus.CONTENT_TOO_LARGE,
                 "Arquivo excede o tamanho permitido",
                 request
         );
@@ -133,6 +131,14 @@ public class GlobalExceptionHandler {
                 "Usuário sem permissão",
                 request
         );
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> handleResponseStatus(ResponseStatusException ex, HttpServletRequest request) {
+        HttpStatusCode status = ex.getStatusCode();
+        String mensagem = ex.getReason() != null ? ex.getReason() : "Erro na requisicao";
+        return ResponseEntity.status(status).body(new ErrorResponse(
+                Instant.now(), status.value(), mensagem, request.getRequestURI(), Map.of()));
     }
 
     @ExceptionHandler(Exception.class)

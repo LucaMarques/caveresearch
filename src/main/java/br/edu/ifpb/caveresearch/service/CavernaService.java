@@ -51,7 +51,6 @@ public class CavernaService {
     }
 
     private Caverna encontrar(Long id) {
-        // TODO [3]: Integrar a excecao de recurso inexistente ao tratamento global de erros.
         return repository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Caverna nao encontrada"));
     }

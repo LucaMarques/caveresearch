@@ -13,11 +13,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.Map;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -84,10 +81,4 @@ public class SetorPesquisaController {
         return ResponseEntity.noContent().build();
     }
 
-    // TODO [3]: Integrar ao tratamento global padronizado de conflitos de integridade.
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, String>> conflito() {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("mensagem", "Operacao viola uma restricao de integridade"));
-    }
 }

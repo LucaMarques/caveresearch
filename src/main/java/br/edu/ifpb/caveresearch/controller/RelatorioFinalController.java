@@ -14,8 +14,6 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.Map;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
@@ -112,10 +110,4 @@ public class RelatorioFinalController {
                 .body(service.buscarArquivo(id));
     }
 
-    // TODO [3]: Integrar ao tratamento global padronizado de conflitos de integridade.
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, String>> conflito() {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("mensagem", "Operacao viola uma restricao de integridade"));
-    }
 }

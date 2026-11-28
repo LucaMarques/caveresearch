@@ -41,7 +41,7 @@ public class RelatorioFinalService {
 
     @Transactional(readOnly = true)
     public Page<RelatorioFinalResponse> listar(Pageable pageable) {
-        return repository.findAll(pageable).map(mapper::paraResponse);
+        return repository.listarResumos(pageable);
     }
 
     @Transactional(readOnly = true)

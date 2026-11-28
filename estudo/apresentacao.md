@@ -22,7 +22,7 @@ A entidade nao e devolvida diretamente: `CavernaResponse` seleciona os dados pub
 | PUT | `/api/cavernas/{id}` | 200 ou 404; substitui os dados | PESQUISADOR ou ADMINISTRADOR |
 | DELETE | `/api/cavernas/{id}` | 204, 404 ou 409 | PESQUISADOR ou ADMINISTRADOR |
 
-Dados invalidos devem produzir 400. Codigo ambiental duplicado e exclusao que viole chave estrangeira podem produzir 409. As restricoes do banco continuam sendo a garantia final contra duplicidade e referencias invalidas. Atualmente o conflito de integridade tem tratamento local simplificado; o formato global de erros depende da tarefa 3. Sem token valido a resposta esperada e 401; sem perfil suficiente, 403.
+Dados invalidos devem produzir 400. Codigo ambiental duplicado e exclusao que viole chave estrangeira podem produzir 409. As restricoes do banco continuam sendo a garantia final contra duplicidade e referencias invalidas. Os conflitos de integridade e os demais erros sao encaminhados ao tratamento global, que padroniza o corpo da resposta. Sem token valido a resposta esperada e 401; sem perfil suficiente, 403.
 
 ## Como demonstrar manualmente
 
@@ -82,7 +82,7 @@ O `SetorPesquisaMapper` usa ModelMapper para copiar os atributos do pedido. O id
 | PUT | `/api/setores-pesquisa/{id}` | 200 ou 404; substitui os dados | PESQUISADOR ou ADMINISTRADOR |
 | DELETE | `/api/setores-pesquisa/{id}` | 204, 404 ou 409 | PESQUISADOR ou ADMINISTRADOR |
 
-Para demonstrar, crie uma caverna, use seu identificador no JSON abaixo e crie um setor. Liste, consulte, atualize e remova o setor pelo Swagger. Teste uma caverna inexistente, dados invalidos e a troca para outra caverna existente. Se houver coletas ou expedicoes vinculadas, a exclusao pode resultar em 409. O formato global de erros continua pendente na tarefa 3.
+Para demonstrar, crie uma caverna, use seu identificador no JSON abaixo e crie um setor. Liste, consulte, atualize e remova o setor pelo Swagger. Teste uma caverna inexistente, dados invalidos e a troca para outra caverna existente. Se houver coletas ou expedicoes vinculadas, a exclusao pode resultar em 409. O formato dos erros e responsabilidade do tratamento global.
 
 ```json
 {
@@ -160,16 +160,26 @@ A data de validade nao pode ser anterior a de emissao. As situacoes sao `SOLICIT
 
 As situacoes do relatorio sao `RASCUNHO`, `SUBMETIDO`, `EM_ANALISE`, `AJUSTES_SOLICITADOS`, `APROVADO` e `REPROVADO`.
 
-Para a demonstracao, use uma expedicao ja cadastrada, crie cada recurso, envie um PDF, consulte os dados e baixe o arquivo. Depois atualize os dados, confira se o PDF continua disponivel e remova o recurso. Verifique tambem expedicao inexistente, duplicidade de associacao, arquivo invalido, arquivo ausente, requisicao sem token e perfil sem permissao. O tratamento global dos erros permanece na tarefa 3.
+Para a demonstracao, use uma expedicao ja cadastrada, crie cada recurso, envie um PDF, consulte os dados e baixe o arquivo. Depois atualize os dados, confira se o PDF continua disponivel e remova o recurso. Verifique tambem expedicao inexistente, duplicidade de associacao, arquivo invalido, arquivo ausente, requisicao sem token e perfil sem permissao. O tratamento global dos erros fica em `GlobalExceptionHandler`.
 
 ## Verificacao com PostgreSQL
 
 Os cinco CRUDs foram exercitados por HTTP com PostgreSQL 16 em um container temporario. Foram verificados autenticacao, 401 sem token, 403 para escrita com perfil CONSULTA, validacao 400, recurso inexistente 404, conflito 409, paginacao, troca de caverna de um setor e envio e download de PDF. Um arquivo invalido retornou 400 e um upload acima do limite retornou 413. A pagina Swagger e a especificacao OpenAPI responderam 200.
 
-A verificacao revelou que erros encaminhados internamente pelo servidor eram bloqueados pela seguranca e retornavam 403. A configuracao agora permite o encaminhamento de erro (`DispatcherType.ERROR`), preservando as regras de acesso das requisicoes normais. O formato JSON global dos erros continua pendente na tarefa 3.
+A verificacao revelou que erros encaminhados internamente pelo servidor eram bloqueados pela seguranca e retornavam 403. A configuracao agora permite o encaminhamento de erro (`DispatcherType.ERROR`), preservando as regras de acesso das requisicoes normais. O tratamento global padroniza o JSON dos erros.
 
 ## Documentacao e revisao
 
 Os cinco controladores da tarefa 1 declaram o esquema `bearerAuth`, os erros 401 e 403 e os identificadores dos recursos. As listagens documentam os parametros de paginacao e ordenacao; os endpoints de arquivo descrevem o envio multipart. A documentacao dos demais recursos deve acompanhar suas implementacoes.
 
-O tratamento de conflitos ainda e local aos controladores da tarefa 1. O corpo padronizado de erros de validacao, de recursos inexistentes e de seguranca depende do tratamento global da tarefa 3. O tamanho maximo de cada PDF e 5 MB e uma solicitacao multipart pode ter ate 6 MB, incluindo os cabecalhos da requisicao.
+O tratamento global de conflitos, validacao e recursos inexistentes fornece um corpo de erro padronizado; a seguranca tambem possui tratadores para seus filtros. O tamanho maximo de cada PDF e 5 MB e uma solicitacao multipart pode ter ate 6 MB, incluindo os cabecalhos da requisicao.
+
+## Integracao e otimizacao das listagens
+
+Os controladores usam o tratamento global para conflitos; o `ResponseStatusException` tambem e tratado globalmente, preservando os codigos 400, 404, 409 e 413. O tratamento de permissoes usa as excecoes do Spring Security.
+
+As listagens paginadas de planos, autorizacoes e relatorios usam projecoes JPQL que retornam os campos do DTO e verificam no banco se o arquivo existe, sem retornar os bytes do PDF. O download continua buscando o arquivo individualmente.
+
+Um setor vinculado a expedicoes nao pode ser transferido para outra caverna: a operacao retorna 409. Quando nao ha expedicoes associadas, a troca continua permitida. A regra evita que as expedicoes referenciem setores de outra caverna; a validacao dos setores escolhidos em uma expedicao continua na tarefa 2.
+
+A integracao foi verificada com PostgreSQL temporario: operacoes dos cinco CRUDs, status 400/401/403/404/409/413, listagens com e sem arquivo e bloqueio da troca de caverna de setor vinculado. As projecoes retornam apenas os campos do DTO e a verificacao de existencia do PDF.

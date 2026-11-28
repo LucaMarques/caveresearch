@@ -41,7 +41,7 @@ public class PlanoSegurancaService {
 
     @Transactional(readOnly = true)
     public Page<PlanoSegurancaResponse> listar(Pageable pageable) {
-        return repository.findAll(pageable).map(mapper::paraResponse);
+        return repository.listarResumos(pageable);
     }
 
     @Transactional(readOnly = true)

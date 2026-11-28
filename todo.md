@@ -30,15 +30,15 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 
 ### 1
 
-- [ ] Integrar o CRUD de caverna ao tratamento global de erros quando estiver disponivel.
+- [x] Integrar e verificar com PostgreSQL os cinco CRUDs e o tratamento global de erros.
 - [x] Verificar o CRUD de setor de pesquisa e suas associacoes com PostgreSQL.
 - [x] Verificar o CRUD e os arquivos de plano de seguranca com PostgreSQL.
 - [x] Verificar o CRUD e os arquivos de autorizacao ambiental com PostgreSQL.
 - [x] Verificar o CRUD e os arquivos de relatorio final com PostgreSQL.
 - [x] Documentar os endpoints da tarefa 1, incluindo autenticacao, erros e multipart no Swagger.
 - [ ] Complementar a documentacao dos demais recursos conforme forem implementados.
-- [ ] Melhorar as listagens de planos, autorizacoes e relatorios para verificar a existencia do arquivo sem carregar seu conteudo binario.
-- [ ] Verificar a regra de troca da caverna de um setor ja vinculado a expedicoes, para nao deixar associacoes inconsistentes.
+- [x] Verificar com PostgreSQL as listagens de planos, autorizacoes e relatorios sem carregamento de arquivos binarios.
+- [x] Verificar com PostgreSQL o bloqueio de troca da caverna de um setor ja vinculado a expedicoes.
 - [ ] Validar integridade, transacoes, paginacao e arquivos dos demais CRUDs da equipe conforme forem implementados.
 
 ### 2
@@ -58,7 +58,7 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 - [x] CRUD de amostra.
 - [x] Concluir e verificar o CRUD de equipamento: ja existem endpoints e DTOs, mas faltam paginacao, tratamento de conflitos, documentacao e verificacao integrada.
 - [ ] CRUD de movimentacao de equipamento.
-- [x] Tratamento global de erros, validacao, respostas 401/403 e testes da seguranca; integrar os erros dos recursos da tarefa 1 e substituir seus tratamentos locais de conflito. Incluir instante, status, mensagem, caminho e erros por campo; tratar 401/403 tambem na cadeia de filtros.
+- [x] Tratamento global de erros, validacao, respostas 401/403 e testes da seguranca; erros dos recursos da tarefa 1 integrados. Incluir instante, status, mensagem, caminho e erros por campo; tratar 401/403 tambem na cadeia de filtros.
 - [ ] Revisar e testar as permissoes em todas as operacoes e aplicar `@PreAuthorize` em todos os endpoints sob sua responsabilidade.
 - [ ] Criar gerenciamento de usuarios e perfis restrito a administradores, com senhas BCrypt. Definir o comportamento dos JWTs ja emitidos quando um usuario for desativado ou seu perfil mudar; testar 401 e 403 com usuarios distintos.
 

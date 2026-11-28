@@ -3,7 +3,6 @@ package br.edu.ifpb.caveresearch.mapper;
 
 import br.edu.ifpb.caveresearch.dto.amostra.AmostraRequest;
 import br.edu.ifpb.caveresearch.model.entity.Amostra;
-import br.edu.ifpb.caveresearch.dto.amostra.AmostraRequest;
 import br.edu.ifpb.caveresearch.dto.amostra.AmostraResponse;
 
 import org.modelmapper.ModelMapper;
