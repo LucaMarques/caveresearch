@@ -1,4 +1,4 @@
-package br.edu.ifpb.caveresearch.repository.dto.equipamento;
+package br.edu.ifpb.caveresearch.dto.equipamento;
 
 import java.math.BigDecimal;
 

@@ -4,17 +4,15 @@ import br.edu.ifpb.caveresearch.exception.ConflictException;
 import br.edu.ifpb.caveresearch.exception.InvalidDataException;
 import br.edu.ifpb.caveresearch.mapper.EquipamentoMapper;
 import br.edu.ifpb.caveresearch.model.entity.Equipamento;
-import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoRequestDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequestDTO;
 import br.edu.ifpb.caveresearch.repository.spring.EquipamentoJpaRepository;
-import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoResponseDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponseDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @Service
 public class EquipamentoService {

@@ -1,8 +1,8 @@
 package br.edu.ifpb.caveresearch.mapper;
 
 import br.edu.ifpb.caveresearch.model.entity.Equipamento;
-import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoRequestDTO;
-import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoResponseDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequestDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponseDTO;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;

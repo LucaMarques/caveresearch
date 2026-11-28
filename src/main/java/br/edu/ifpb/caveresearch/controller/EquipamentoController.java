@@ -1,7 +1,7 @@
 package br.edu.ifpb.caveresearch.controller;
 
-import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoRequestDTO;
-import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoResponseDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequestDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponseDTO;
 import br.edu.ifpb.caveresearch.service.EquipamentoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -23,7 +23,6 @@ import org.springframework.data.web.PageableDefault;
 import org.springdoc.core.annotations.ParameterObject;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/equipamentos")
