@@ -4,6 +4,10 @@ import br.edu.ifpb.caveresearch.dto.caverna.CavernaRequest;
 import br.edu.ifpb.caveresearch.dto.caverna.CavernaResponse;
 import br.edu.ifpb.caveresearch.service.CavernaService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,6 +27,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/cavernas")
 @Tag(name = "Cavernas", description = "Cadastro e consulta de cavernas")
 @SecurityRequirement(name = "bearerAuth")
+@ApiResponses({
+        @ApiResponse(responseCode = "401", description = "Token ausente ou invalido", content = @Content),
+        @ApiResponse(responseCode = "403", description = "Perfil sem permissao", content = @Content)
+})
 public class CavernaController {
     private final CavernaService service;
 
@@ -44,14 +52,14 @@ public class CavernaController {
     @GetMapping
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
     @Operation(summary = "Listar cavernas", description = "Aceita page, size e sort para paginacao e ordenacao.")
-    public Page<CavernaResponse> listar(Pageable pageable) { return service.listar(pageable); }
+    public Page<CavernaResponse> listar(@ParameterObject Pageable pageable) { return service.listar(pageable); }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
     @Operation(summary = "Consultar caverna", responses = {
             @ApiResponse(responseCode = "200", description = "Caverna encontrada"),
             @ApiResponse(responseCode = "404", description = "Caverna nao encontrada")})
-    public CavernaResponse buscar(@PathVariable Long id) { return service.buscar(id); }
+    public CavernaResponse buscar(@Parameter(description = "Identificador do recurso", example = "1") @PathVariable Long id) { return service.buscar(id); }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
@@ -60,7 +68,7 @@ public class CavernaController {
             @ApiResponse(responseCode = "400", description = "Dados invalidos"),
             @ApiResponse(responseCode = "404", description = "Caverna nao encontrada"),
             @ApiResponse(responseCode = "409", description = "Conflito de integridade")})
-    public CavernaResponse atualizar(@PathVariable Long id, @Valid @RequestBody CavernaRequest request) {
+    public CavernaResponse atualizar(@Parameter(description = "Identificador do recurso", example = "1") @PathVariable Long id, @Valid @RequestBody CavernaRequest request) {
         return service.atualizar(id, request);
     }
 
@@ -70,7 +78,7 @@ public class CavernaController {
             @ApiResponse(responseCode = "204", description = "Caverna removida"),
             @ApiResponse(responseCode = "404", description = "Caverna nao encontrada"),
             @ApiResponse(responseCode = "409", description = "Caverna possui dados vinculados")})
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+    public ResponseEntity<Void> excluir(@Parameter(description = "Identificador do recurso", example = "1") @PathVariable Long id) {
         service.excluir(id);
         return ResponseEntity.noContent().build();
     }

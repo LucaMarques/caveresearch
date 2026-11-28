@@ -5,6 +5,10 @@ import br.edu.ifpb.caveresearch.dto.plano.PlanoSegurancaResponse;
 import br.edu.ifpb.caveresearch.service.PlanoSegurancaService;
 import br.edu.ifpb.caveresearch.service.ArquivoPdfService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import org.springdoc.core.annotations.ParameterObject;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -24,6 +28,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/planos-seguranca")
 @Tag(name = "Plano de seguranca")
 @SecurityRequirement(name = "bearerAuth")
+@ApiResponses({
+        @ApiResponse(responseCode = "401", description = "Token ausente ou invalido", content = @Content),
+        @ApiResponse(responseCode = "403", description = "Perfil sem permissao", content = @Content)
+})
 public class PlanoSegurancaController {
     private final PlanoSegurancaService service;
     private final ArquivoPdfService arquivos;
@@ -50,14 +58,14 @@ public class PlanoSegurancaController {
     @GetMapping
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
     @Operation(summary = "Listar plano de seguranca", description = "Aceita page, size e sort.")
-    public Page<PlanoSegurancaResponse> listar(Pageable pageable) { return service.listar(pageable); }
+    public Page<PlanoSegurancaResponse> listar(@ParameterObject Pageable pageable) { return service.listar(pageable); }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
     @Operation(summary = "Consultar por identificador", responses = {
             @ApiResponse(responseCode = "200", description = "Encontrado"),
             @ApiResponse(responseCode = "404", description = "Nao encontrado")})
-    public PlanoSegurancaResponse buscar(@PathVariable Long id) { return service.buscar(id); }
+    public PlanoSegurancaResponse buscar(@Parameter(description = "Identificador do recurso", example = "1") @PathVariable Long id) { return service.buscar(id); }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
@@ -66,7 +74,7 @@ public class PlanoSegurancaController {
             @ApiResponse(responseCode = "400", description = "Dados invalidos"),
             @ApiResponse(responseCode = "404", description = "Nao encontrado"),
             @ApiResponse(responseCode = "409", description = "Conflito de integridade")})
-    public PlanoSegurancaResponse atualizar(@PathVariable Long id, @Valid @RequestBody PlanoSegurancaRequest request) {
+    public PlanoSegurancaResponse atualizar(@Parameter(description = "Identificador do recurso", example = "1") @PathVariable Long id, @Valid @RequestBody PlanoSegurancaRequest request) {
         return service.atualizar(id, request);
     }
 
@@ -76,7 +84,7 @@ public class PlanoSegurancaController {
             @ApiResponse(responseCode = "204", description = "Removido"),
             @ApiResponse(responseCode = "404", description = "Nao encontrado"),
             @ApiResponse(responseCode = "409", description = "Conflito de integridade")})
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+    public ResponseEntity<Void> excluir(@Parameter(description = "Identificador do recurso", example = "1") @PathVariable Long id) {
         service.excluir(id);
         return ResponseEntity.noContent().build();
     }
@@ -88,7 +96,7 @@ public class PlanoSegurancaController {
             @ApiResponse(responseCode = "400", description = "Arquivo invalido"),
             @ApiResponse(responseCode = "404", description = "Recurso nao encontrado"),
             @ApiResponse(responseCode = "413", description = "Arquivo excede 5 MB")})
-    public ResponseEntity<Void> enviarArquivo(@PathVariable Long id, @RequestPart("arquivo") MultipartFile arquivo) {
+    public ResponseEntity<Void> enviarArquivo(@Parameter(description = "Identificador do recurso", example = "1") @PathVariable Long id, @Parameter(description = "Arquivo PDF de ate 5 MB") @RequestPart("arquivo") MultipartFile arquivo) {
         service.salvarArquivo(id, arquivos.ler(arquivo));
         return ResponseEntity.noContent().build();
     }
@@ -98,7 +106,7 @@ public class PlanoSegurancaController {
     @Operation(summary = "Baixar arquivo PDF", responses = {
             @ApiResponse(responseCode = "200", description = "Arquivo encontrado"),
             @ApiResponse(responseCode = "404", description = "Recurso ou arquivo nao encontrado")})
-    public ResponseEntity<byte[]> baixarArquivo(@PathVariable Long id) {
+    public ResponseEntity<byte[]> baixarArquivo(@Parameter(description = "Identificador do recurso", example = "1") @PathVariable Long id) {
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"planos-seguranca.pdf\"")
                 .body(service.buscarArquivo(id));

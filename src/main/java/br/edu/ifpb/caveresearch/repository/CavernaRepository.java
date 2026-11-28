@@ -3,7 +3,6 @@ package br.edu.ifpb.caveresearch.repository;
 import br.edu.ifpb.caveresearch.model.entity.Caverna;
 import jakarta.persistence.EntityManager;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class CavernaRepository {

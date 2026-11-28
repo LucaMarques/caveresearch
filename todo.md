@@ -35,26 +35,30 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 - [x] Verificar o CRUD e os arquivos de plano de seguranca com PostgreSQL.
 - [x] Verificar o CRUD e os arquivos de autorizacao ambiental com PostgreSQL.
 - [x] Verificar o CRUD e os arquivos de relatorio final com PostgreSQL.
-- [ ] Documentar operacoes, DTOs, erros e multipart no Swagger.
-- [ ] Validar integridade, transacoes, paginacao e arquivos dos CRUDs da equipe.
+- [x] Documentar os endpoints da tarefa 1, incluindo autenticacao, erros e multipart no Swagger.
+- [ ] Complementar a documentacao dos demais recursos conforme forem implementados.
+- [ ] Melhorar as listagens de planos, autorizacoes e relatorios para verificar a existencia do arquivo sem carregar seu conteudo binario.
+- [ ] Verificar a regra de troca da caverna de um setor ja vinculado a expedicoes, para nao deixar associacoes inconsistentes.
+- [ ] Validar integridade, transacoes, paginacao e arquivos dos demais CRUDs da equipe conforme forem implementados.
 
 ### 2
 
-- [ ] CRUD de expedicao e suas associacoes.
+- [ ] CRUD de expedicao e suas associacoes. Validar que os setores pertencem a caverna da expedicao e alinhar a criacao do plano de seguranca, marcado como obrigatorio no modelo.
+- [ ] Definir e testar a exclusao de expedicao: o modelo usa `cascade = ALL` e `orphanRemoval` para plano, autorizacao, relatorio, participacoes e coletas; movimentacoes nao usam cascade.
 - [ ] CRUD de participacao em expedicao.
 - [ ] CRUD de pesquisador.
 - [ ] CRUD de guia de espeleologia.
 - [ ] Consulta dinamica de expedicoes com Criteria API, quatro filtros e paginacao.
-- [ ] Preparar carga de dados reproduzivel e colecao de requisicoes para demonstracao.
+- [ ] Preparar carga de dados reproduzivel e colecao de requisicoes para demonstracao. O `DatabaseSeeder` anterior ainda nao e executado automaticamente pelo Spring; incluir cenarios de usuarios e perfis distintos, associacoes e arquivos.
 - [ ] Explicar no relatorio a seguranca e o SQL da consulta Criteria.
 
 ### 3
 
 - [ ] CRUD de coleta cientifica e suas associacoes.
 - [ ] CRUD de amostra.
-- [ ] CRUD de equipamento.
+- [ ] Concluir e verificar o CRUD de equipamento: ja existem endpoints e DTOs, mas faltam paginacao, tratamento de conflitos, documentacao e verificacao integrada.
 - [ ] CRUD de movimentacao de equipamento.
-- [ ] Tratamento global de erros, validacao, respostas 401/403 e testes da seguranca; integrar os erros dos recursos da tarefa 1 e substituir seus tratamentos locais de conflito.
+- [ ] Tratamento global de erros, validacao, respostas 401/403 e testes da seguranca; integrar os erros dos recursos da tarefa 1 e substituir seus tratamentos locais de conflito. Incluir instante, status, mensagem, caminho e erros por campo; tratar 401/403 tambem na cadeia de filtros.
 - [ ] Revisar e testar as permissoes em todas as operacoes e aplicar `@PreAuthorize` em todos os endpoints sob sua responsabilidade.
-- [ ] Criar gerenciamento de usuarios e perfis restrito a administradores.
+- [ ] Criar gerenciamento de usuarios e perfis restrito a administradores, com senhas BCrypt. Definir o comportamento dos JWTs ja emitidos quando um usuario for desativado ou seu perfil mudar; testar 401 e 403 com usuarios distintos.
 

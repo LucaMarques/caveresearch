@@ -2,7 +2,6 @@ package br.edu.ifpb.caveresearch.service;
 
 import br.edu.ifpb.caveresearch.mapper.EquipamentoMapper;
 import br.edu.ifpb.caveresearch.model.entity.Equipamento;
-import br.edu.ifpb.caveresearch.repository.EquipamentoRepository;
 import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoRequestDTO;
 import br.edu.ifpb.caveresearch.repository.spring.EquipamentoJpaRepository;
 import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoResponseDTO;

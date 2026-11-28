@@ -167,3 +167,9 @@ Para a demonstracao, use uma expedicao ja cadastrada, crie cada recurso, envie u
 Os cinco CRUDs foram exercitados por HTTP com PostgreSQL 16 em um container temporario. Foram verificados autenticacao, 401 sem token, 403 para escrita com perfil CONSULTA, validacao 400, recurso inexistente 404, conflito 409, paginacao, troca de caverna de um setor e envio e download de PDF. Um arquivo invalido retornou 400 e um upload acima do limite retornou 413. A pagina Swagger e a especificacao OpenAPI responderam 200.
 
 A verificacao revelou que erros encaminhados internamente pelo servidor eram bloqueados pela seguranca e retornavam 403. A configuracao agora permite o encaminhamento de erro (`DispatcherType.ERROR`), preservando as regras de acesso das requisicoes normais. O formato JSON global dos erros continua pendente na tarefa 3.
+
+## Documentacao e revisao
+
+Os cinco controladores da tarefa 1 declaram o esquema `bearerAuth`, os erros 401 e 403 e os identificadores dos recursos. As listagens documentam os parametros de paginacao e ordenacao; os endpoints de arquivo descrevem o envio multipart. A documentacao dos demais recursos deve acompanhar suas implementacoes.
+
+O tratamento de conflitos ainda e local aos controladores da tarefa 1. O corpo padronizado de erros de validacao, de recursos inexistentes e de seguranca depende do tratamento global da tarefa 3. O tamanho maximo de cada PDF e 5 MB e uma solicitacao multipart pode ter ate 6 MB, incluindo os cabecalhos da requisicao.

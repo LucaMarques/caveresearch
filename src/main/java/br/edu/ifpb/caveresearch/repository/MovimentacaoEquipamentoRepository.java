@@ -3,7 +3,6 @@ package br.edu.ifpb.caveresearch.repository;
 import br.edu.ifpb.caveresearch.model.entity.MovimentacaoEquipamento;
 import jakarta.persistence.EntityManager;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 public class MovimentacaoEquipamentoRepository {

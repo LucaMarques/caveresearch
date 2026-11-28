@@ -16,7 +16,7 @@ public class ArquivoPdfService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe um arquivo PDF nao vazio");
         }
         if (arquivo.getSize() > TAMANHO_MAXIMO) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Arquivo excede 5 MB");
+            throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "Arquivo excede 5 MB");
         }
         try {
             byte[] conteudo = arquivo.getBytes();
