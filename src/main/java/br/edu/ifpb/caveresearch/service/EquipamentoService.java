@@ -1,17 +1,18 @@
 package br.edu.ifpb.caveresearch.service;
 
+import br.edu.ifpb.caveresearch.exception.ConflictException;
+import br.edu.ifpb.caveresearch.exception.InvalidDataException;
 import br.edu.ifpb.caveresearch.mapper.EquipamentoMapper;
 import br.edu.ifpb.caveresearch.model.entity.Equipamento;
-import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoRequestDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequestDTO;
 import br.edu.ifpb.caveresearch.repository.spring.EquipamentoJpaRepository;
-import br.edu.ifpb.caveresearch.repository.dto.equipamento.EquipamentoResponseDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponseDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @Service
 public class EquipamentoService {
@@ -25,6 +26,14 @@ public class EquipamentoService {
 
     @Transactional
     public EquipamentoResponseDTO cadastrar(EquipamentoRequestDTO dto) {
+        validarDados(dto);
+
+        if (repository.existsByCodigoPatrimonial(dto.codigoPatrimonial())) {
+            throw new ConflictException(
+                    "Código patrimonial já cadastrado"
+            );
+        }
+
         Equipamento equipamento = mapper.toEntity(dto);
         equipamento.setIdEquipamento(null);
 
@@ -33,11 +42,9 @@ public class EquipamentoService {
     }
 
     @Transactional(readOnly = true)
-    public List<EquipamentoResponseDTO> listar() {
-        return repository.findAll()
-                .stream()
-                .map(mapper::toDTO)
-                .toList();
+    public Page<EquipamentoResponseDTO> listar(Pageable pageable) {
+        return repository.findAll(pageable)
+                .map(mapper::toDTO);
     }
 
     @Transactional(readOnly = true)
@@ -47,10 +54,14 @@ public class EquipamentoService {
     }
 
     @Transactional
-    public EquipamentoResponseDTO atualizar(
-            Long id, EquipamentoRequestDTO dto) {
-
+    public EquipamentoResponseDTO atualizar(Long id, EquipamentoRequestDTO dto) {
         Equipamento equipamento = encontrar(id);
+
+        validarDados(dto);
+
+        if (repository.existsByCodigoPatrimonialAndIdEquipamentoNot(dto.codigoPatrimonial(), id)) {
+            throw new ConflictException("Código patrimonial já utilizado por outro equipamento");
+        }
 
         equipamento.setCodigoPatrimonial(dto.codigoPatrimonial());
         equipamento.setNomeEquipamento(dto.nomeEquipamento());
@@ -68,6 +79,11 @@ public class EquipamentoService {
     @Transactional
     public void excluir(Long id) {
         Equipamento equipamento = encontrar(id);
+
+        if (!equipamento.getMovimentacoes().isEmpty()) {
+            throw new ConflictException("Equipamento possui movimentações associadas");
+        }
+
         repository.delete(equipamento);
     }
 
@@ -77,5 +93,11 @@ public class EquipamentoService {
                         HttpStatus.NOT_FOUND,
                         "Equipamento não encontrado: " + id
                 ));
+    }
+
+    private void validarDados(EquipamentoRequestDTO dto) {
+        if (dto.dataUltimaManutencao() != null && dto.dataUltimaManutencao().isBefore(dto.dataCompra())) {
+            throw new InvalidDataException("A data da manutenção não pode ser anterior à compra");
+        }
     }
 }
