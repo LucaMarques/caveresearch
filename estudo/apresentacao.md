@@ -1,4 +1,4 @@
-# Estudo para a apresentacao - cavernas e setores
+# Estudo para a apresentacao - tarefa 1
 
 Este documento acompanha os CRUDs de cavernas e setores da tarefa 1. Os outros recursos e o tratamento global de erros continuam no [todo.md](../todo.md).
 
@@ -98,3 +98,72 @@ Para demonstrar, crie uma caverna, use seu identificador no JSON abaixo e crie u
 ```
 
 Os valores aceitos para `dificuldade` sao `BAIXO`, `MODERADO`, `ALTO` e `EXTREMO`; para `situacaoSetor`, sao `SECO`, `MOLHADO`, `ALAGADO`, `INSTAVEL` e `INTERDITADO`. O cliente deve substituir `idCaverna` por um identificador existente.
+
+## Planos, autorizacoes e relatorios
+
+Cada plano de seguranca, autorizacao ambiental ou relatorio final pertence a uma expedicao. A chave estrangeira unica nas entidades limita a associacao a um registro de cada tipo por expedicao. Os pedidos enviam somente `idExpedicao`; o servico verifica se a expedicao existe e vincula os dois lados da associacao. Como a relacao inversa usa `orphanRemoval`, o PUT preserva a expedicao original; uma tentativa de troca retorna 409. O CRUD de expedicao pertence a tarefa 2.
+
+| Recurso | Caminho |
+| --- | --- |
+| Plano de seguranca | `/api/planos-seguranca` |
+| Autorizacao ambiental | `/api/autorizacoes-ambientais` |
+| Relatorio final | `/api/relatorios-finais` |
+
+Em cada caminho, `POST` cria e devolve 201 com `Location`; `GET` lista com `page`, `size` e `sort`; `GET /{id}` consulta; `PUT /{id}` substitui os dados; e `DELETE /{id}` remove com 204. Leituras exigem CONSULTA, PESQUISADOR ou ADMINISTRADOR; criacao, atualizacao e exclusao exigem PESQUISADOR ou ADMINISTRADOR. Os servicos executam as operacoes dentro de transacoes e os DTOs nao expõem entidades nem conteudo binario.
+
+O endpoint `PUT /{id}/arquivo` recebe `multipart/form-data` com a parte `arquivo`: um PDF de ate 5 MB. O endpoint `GET /{id}/arquivo` devolve o PDF; se ele nao tiver sido enviado, retorna 404. O upload verifica tipo informado, tamanho e assinatura inicial do arquivo. Esses controles nao substituem uma analise completa do conteudo do PDF. O PUT de dados nao apaga nem altera o arquivo ja salvo.
+
+Exemplos de JSON; substitua `idExpedicao` pelo identificador existente.
+
+**Plano de seguranca**
+
+```json
+{
+  "procedimentosEvacuacao": "Retorno pelo trajeto principal",
+  "pontoExternoEncontro": "Base externa",
+  "tempoMaximoSemComunicacaoHoras": 2,
+  "telefoneEmergencia": "193",
+  "necessitaEquipeMedica": false,
+  "idExpedicao": 1
+}
+```
+
+**Autorizacao ambiental**
+
+```json
+{
+  "numero": "AUT-001",
+  "orgaoEmissor": "Instituto Ambiental",
+  "dataEmissao": "2025-01-01",
+  "dataValidade": "2027-01-01",
+  "situacao": "SOLICITADO",
+  "observacoes": "Solicitacao em andamento",
+  "idExpedicao": 1
+}
+```
+
+A data de validade nao pode ser anterior a de emissao. As situacoes sao `SOLICITADO`, `INDEFERIDO`, `DEFERIDO`, `PENDENTE_MUDANCA` e `CANCELADO`.
+
+**Relatorio final**
+
+```json
+{
+  "titulo": "Relatorio da expedicao",
+  "resumo": "Resumo da pesquisa",
+  "dataSubmissao": "2025-01-01",
+  "numeroTotalPaginas": 12,
+  "situacao": "RASCUNHO",
+  "publicacaoAutorizada": false,
+  "idExpedicao": 1
+}
+```
+
+As situacoes do relatorio sao `RASCUNHO`, `SUBMETIDO`, `EM_ANALISE`, `AJUSTES_SOLICITADOS`, `APROVADO` e `REPROVADO`.
+
+Para a demonstracao, use uma expedicao ja cadastrada, crie cada recurso, envie um PDF, consulte os dados e baixe o arquivo. Depois atualize os dados, confira se o PDF continua disponivel e remova o recurso. Verifique tambem expedicao inexistente, duplicidade de associacao, arquivo invalido, arquivo ausente, requisicao sem token e perfil sem permissao. O tratamento global dos erros permanece na tarefa 3.
+
+## Verificacao com PostgreSQL
+
+Os cinco CRUDs foram exercitados por HTTP com PostgreSQL 16 em um container temporario. Foram verificados autenticacao, 401 sem token, 403 para escrita com perfil CONSULTA, validacao 400, recurso inexistente 404, conflito 409, paginacao, troca de caverna de um setor e envio e download de PDF. Um arquivo invalido retornou 400 e um upload acima do limite retornou 413. A pagina Swagger e a especificacao OpenAPI responderam 200.
+
+A verificacao revelou que erros encaminhados internamente pelo servidor eram bloqueados pela seguranca e retornavam 403. A configuracao agora permite o encaminhamento de erro (`DispatcherType.ERROR`), preservando as regras de acesso das requisicoes normais. O formato JSON global dos erros continua pendente na tarefa 3.

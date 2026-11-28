@@ -1,10 +1,113 @@
 package br.edu.ifpb.caveresearch.controller;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import br.edu.ifpb.caveresearch.dto.plano.PlanoSegurancaRequest;
+import br.edu.ifpb.caveresearch.dto.plano.PlanoSegurancaResponse;
+import br.edu.ifpb.caveresearch.service.PlanoSegurancaService;
+import br.edu.ifpb.caveresearch.service.ArquivoPdfService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
 @RequestMapping("/api/planos-seguranca")
+@Tag(name = "Plano de seguranca")
+@SecurityRequirement(name = "bearerAuth")
 public class PlanoSegurancaController {
-    // TODO [1]: Implementar CRUD de PlanoSeguranca com DTOs, validacao e @PreAuthorize em todas as operacoes.
+    private final PlanoSegurancaService service;
+    private final ArquivoPdfService arquivos;
+
+    public PlanoSegurancaController(PlanoSegurancaService service, ArquivoPdfService arquivos) {
+        this.service = service;
+        this.arquivos = arquivos;
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Cadastrar plano de seguranca", responses = {
+            @ApiResponse(responseCode = "201", description = "Criado"),
+            @ApiResponse(responseCode = "400", description = "Dados invalidos"),
+            @ApiResponse(responseCode = "404", description = "Expedicao nao encontrada"),
+            @ApiResponse(responseCode = "409", description = "Conflito de integridade")})
+    public ResponseEntity<PlanoSegurancaResponse> cadastrar(@Valid @RequestBody PlanoSegurancaRequest request) {
+        PlanoSegurancaResponse resultado = service.cadastrar(request);
+        URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
+                .buildAndExpand(resultado.idPlanoSeguranca()).toUri();
+        return ResponseEntity.created(uri).body(resultado);
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Listar plano de seguranca", description = "Aceita page, size e sort.")
+    public Page<PlanoSegurancaResponse> listar(Pageable pageable) { return service.listar(pageable); }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Consultar por identificador", responses = {
+            @ApiResponse(responseCode = "200", description = "Encontrado"),
+            @ApiResponse(responseCode = "404", description = "Nao encontrado")})
+    public PlanoSegurancaResponse buscar(@PathVariable Long id) { return service.buscar(id); }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Atualizar dados", description = "A expedicao vinculada nao pode ser alterada.", responses = {
+            @ApiResponse(responseCode = "200", description = "Atualizado"),
+            @ApiResponse(responseCode = "400", description = "Dados invalidos"),
+            @ApiResponse(responseCode = "404", description = "Nao encontrado"),
+            @ApiResponse(responseCode = "409", description = "Conflito de integridade")})
+    public PlanoSegurancaResponse atualizar(@PathVariable Long id, @Valid @RequestBody PlanoSegurancaRequest request) {
+        return service.atualizar(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Excluir", responses = {
+            @ApiResponse(responseCode = "204", description = "Removido"),
+            @ApiResponse(responseCode = "404", description = "Nao encontrado"),
+            @ApiResponse(responseCode = "409", description = "Conflito de integridade")})
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        service.excluir(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping(value = "/{id}/arquivo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Enviar ou substituir arquivo PDF de ate 5 MB", responses = {
+            @ApiResponse(responseCode = "204", description = "Arquivo salvo"),
+            @ApiResponse(responseCode = "400", description = "Arquivo invalido"),
+            @ApiResponse(responseCode = "404", description = "Recurso nao encontrado"),
+            @ApiResponse(responseCode = "413", description = "Arquivo excede 5 MB")})
+    public ResponseEntity<Void> enviarArquivo(@PathVariable Long id, @RequestPart("arquivo") MultipartFile arquivo) {
+        service.salvarArquivo(id, arquivos.ler(arquivo));
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping(value = "/{id}/arquivo", produces = MediaType.APPLICATION_PDF_VALUE)
+    @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+    @Operation(summary = "Baixar arquivo PDF", responses = {
+            @ApiResponse(responseCode = "200", description = "Arquivo encontrado"),
+            @ApiResponse(responseCode = "404", description = "Recurso ou arquivo nao encontrado")})
+    public ResponseEntity<byte[]> baixarArquivo(@PathVariable Long id) {
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"planos-seguranca.pdf\"")
+                .body(service.buscarArquivo(id));
+    }
+
+    // TODO [3]: Integrar ao tratamento global padronizado de conflitos de integridade.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> conflito() {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("mensagem", "Operacao viola uma restricao de integridade"));
+    }
 }
