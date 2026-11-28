@@ -2,6 +2,9 @@
 .idea/
 *.iml
 
+# VsCode
+.vscode/
+
 # Java build outputs
 target/
 build/
