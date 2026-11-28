@@ -1,5 +1,7 @@
 package br.edu.ifpb.caveresearch.config;
 
+import br.edu.ifpb.caveresearch.security.CustomAccessDeniedHandler;
+import br.edu.ifpb.caveresearch.security.CustomAuthenticationEntryPoint;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.DispatcherType;
 import java.nio.charset.StandardCharsets;
@@ -48,9 +50,14 @@ public class SecurityConfig {
         return converter;
     }
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                            JwtAuthenticationConverter converter,
+                                            CustomAuthenticationEntryPoint authenticationEntryPoint,
+                                            CustomAccessDeniedHandler accessDeniedHandler
+    ) throws Exception {
         return http.csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/autenticacao/login").permitAll()
@@ -62,7 +69,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/**").hasAnyRole("PESQUISADOR", "ADMINISTRADOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/**").hasAnyRole("PESQUISADOR", "ADMINISTRADOR")
                         .anyRequest().denyAll())
+
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(authenticationEntryPoint)
+                        .accessDeniedHandler(accessDeniedHandler))
+
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
+
                 .build();
     }
 }
