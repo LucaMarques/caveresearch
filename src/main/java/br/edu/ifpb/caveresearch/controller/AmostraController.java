@@ -5,6 +5,7 @@ import br.edu.ifpb.caveresearch.dto.amostra.AmostraResponse;
 import br.edu.ifpb.caveresearch.exception.ErrorResponse;
 import br.edu.ifpb.caveresearch.service.AmostraService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -25,6 +26,7 @@ import java.net.URI;
 @RestController
 @RequestMapping("/api/amostras")
 @Tag(name = "Amostras", description = "Gerenciamento de amostras")
+@SecurityRequirement(name = "bearerAuth")
 @ApiResponses({
         @ApiResponse(
                 responseCode = "401",

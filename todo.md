@@ -36,10 +36,13 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 - [x] Verificar o CRUD e os arquivos de autorizacao ambiental com PostgreSQL.
 - [x] Verificar o CRUD e os arquivos de relatorio final com PostgreSQL.
 - [x] Documentar os endpoints da tarefa 1, incluindo autenticacao, erros e multipart no Swagger.
+- [x] Documentar autenticacao e requisitos Bearer dos endpoints de usuarios, amostras e equipamentos.
 - [ ] Complementar a documentacao dos demais recursos conforme forem implementados.
 - [x] Verificar com PostgreSQL as listagens de planos, autorizacoes e relatorios sem carregamento de arquivos binarios.
 - [x] Verificar com PostgreSQL o bloqueio de troca da caverna de um setor ja vinculado a expedicoes.
-- [ ] Validar integridade, transacoes, paginacao e arquivos dos demais CRUDs da equipe conforme forem implementados.
+- [x] Verificar equipamento e amostra com PostgreSQL: CRUD, paginacao, conflitos e manutencao dos dados apos falha.
+- [x] Verificar 401, 403, revogacao de tokens e protecao do ultimo administrador no gerenciamento de usuarios.
+- [ ] Validar integridade, transacoes, paginacao e arquivos dos demais CRUDs conforme forem implementados.
 
 ### 2
 
@@ -56,9 +59,12 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 
 - [ ] CRUD de coleta cientifica e suas associacoes.
 - [x] CRUD de amostra.
+- [ ] Implementar e verificar envio e download da fotografia de amostra, se previsto no contrato da API.
 - [x] Concluir e verificar o CRUD de equipamento: ja existem endpoints e DTOs, mas faltam paginacao, tratamento de conflitos, documentacao e verificacao integrada.
 - [ ] CRUD de movimentacao de equipamento.
 - [x] Tratamento global de erros, validacao, respostas 401/403 e testes da seguranca; erros dos recursos da tarefa 1 integrados. Incluir instante, status, mensagem, caminho e erros por campo; tratar 401/403 tambem na cadeia de filtros.
 - [ ] Revisar e testar as permissoes em todas as operacoes e aplicar `@PreAuthorize` em todos os endpoints sob sua responsabilidade.
-- [x] Criar gerenciamento de usuarios e perfis restrito a administradores, com senhas BCrypt. Definir o comportamento dos JWTs ja emitidos quando um usuario for desativado ou seu perfil mudar; testar 401 e 403 com usuarios distintos.
+- [x] Criar gerenciamento de usuarios e perfis restrito a administradores, com senhas BCrypt e invalidacao de tokens ao alterar perfil ou status.
+- [x] Verificar a criacao de `token_version` em banco novo; o projeto usara um banco novo, sem migracao de dados antigos.
+- [x] Verificar a regra do ultimo administrador sob alteracoes simultaneas e testar revogacao de JWT, 401 e 403 com usuarios distintos.
 

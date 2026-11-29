@@ -7,6 +7,7 @@ import br.edu.ifpb.caveresearch.dto.usuario.UsuarioResponse;
 import br.edu.ifpb.caveresearch.exception.ErrorResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -28,6 +29,7 @@ import java.net.URI;
 @RequestMapping("api/usuarios")
 @PreAuthorize("hasRole('ADMINISTRADOR')")
 @Tag(name = "Usuários", description = "Gerenciamento de usuários e perfis")
+@SecurityRequirement(name = "bearerAuth")
 @ApiResponses({
         @ApiResponse(
                 responseCode = "401",

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -27,6 +28,7 @@ import java.net.URI;
 @RestController
 @RequestMapping("/api/equipamentos")
 @Tag(name = "Equipamentos", description = "Gerenciamento de equipamentos")
+@SecurityRequirement(name = "bearerAuth")
 @ApiResponses({
         @ApiResponse(
                 responseCode = "401",

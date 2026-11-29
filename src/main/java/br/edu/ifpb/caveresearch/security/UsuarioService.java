@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 @Service
 public class UsuarioService {
@@ -56,10 +57,11 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioResponse alterarPerfil(Long id, PerfilRequest request) {
+        List<Usuario> administradores = repository.findByPerfilAndAtivoTrueOrderByIdAsc(Perfil.ADMINISTRADOR);
         Usuario usuario = encontrar(id);
 
         if (request.perfil() != Perfil.ADMINISTRADOR) {
-            validarUltimoAdministrador(usuario);
+            validarUltimoAdministrador(usuario, administradores);
         }
 
         usuario.setPerfil(request.perfil());
@@ -69,10 +71,11 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioResponse alterarStatus(Long id, StatusRequest dto) {
+        List<Usuario> administradores = repository.findByPerfilAndAtivoTrueOrderByIdAsc(Perfil.ADMINISTRADOR);
         Usuario usuario = encontrar(id);
 
         if (!dto.ativo()) {
-            validarUltimoAdministrador(usuario);
+            validarUltimoAdministrador(usuario, administradores);
         }
 
         usuario.setAtivo(dto.ativo());
@@ -96,11 +99,10 @@ public class UsuarioService {
         );
     }
 
-    private void validarUltimoAdministrador(Usuario usuario) {
+    private void validarUltimoAdministrador(Usuario usuario, List<Usuario> administradores) {
         if (usuario.isAtivo()
                 && usuario.getPerfil() == Perfil.ADMINISTRADOR
-                && repository.countByPerfilAndAtivoTrue(
-                Perfil.ADMINISTRADOR) <= 1) {
+                && administradores.size() <= 1) {
 
             throw new ConflictException(
                     "Não é permitido desativar ou alterar o perfil " + "do último administrador ativo"

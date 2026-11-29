@@ -63,7 +63,7 @@ O projeto ja contem:
 - inicializacao Spring Boot em `Application`;
 - documentacao de modelagem e consultas em `docs/`.
 
-O endpoint de autenticacao emite tokens JWT. Os CRUDs REST estao em desenvolvimento. O schema local e atualizado pelo Hibernate via `spring.jpa.hibernate.ddl-auto=update`.
+A API possui autenticacao JWT, gerenciamento de usuarios e endpoints para cavernas, setores, planos de seguranca, autorizacoes ambientais, relatorios finais, equipamentos e amostras. Os demais recursos estao em desenvolvimento. O schema local e atualizado pelo Hibernate via `spring.jpa.hibernate.ddl-auto=update`.
 
 ## Documentacao
 
@@ -187,7 +187,7 @@ Configure as variaveis de ambiente da aplicacao antes de inicia-la:
 - `ADMIN_LOGIN`: login do administrador inicial;
 - `ADMIN_PASSWORD`: senha inicial com pelo menos 12 caracteres e no maximo 72 bytes.
 
-O administrador inicial e criado somente quando nao existem usuarios cadastrados. As senhas sao armazenadas com BCrypt. Defina essas variaveis no ambiente do processo Java; o arquivo `.env` do Docker Compose nao e carregado automaticamente pela aplicacao.
+O projeto considera um banco novo para criacao das tabelas pelo Hibernate. O administrador inicial e criado somente quando nao existem usuarios cadastrados. As senhas sao armazenadas com BCrypt. Defina essas variaveis no ambiente do processo Java; o arquivo `.env` do Docker Compose nao e carregado automaticamente pela aplicacao.
 
 Envie `POST /api/autenticacao/login` com `Content-Type: application/json`:
 
@@ -198,3 +198,10 @@ Envie `POST /api/autenticacao/login` com `Content-Type: application/json`:
 A resposta contem `accessToken`, `tokenType` e `expiresIn` (segundos). Envie o token no cabecalho `Authorization: Bearer <token>` ou pelo botao Authorize do Swagger.
 
 As tarefas e o andamento estao em [todo.md](todo.md).
+
+## Usuarios e perfis
+
+Um administrador pode cadastrar e consultar usuarios em `/api/usuarios`, alterar o perfil em `PATCH /api/usuarios/{id}/perfil` e ativar ou desativar contas em `PATCH /api/usuarios/{id}/status`. O login deve ser unico, e a senha deve ter pelo menos 12 caracteres e no maximo 72 bytes.
+
+Ao alterar o perfil ou o status de um usuario, os tokens emitidos anteriormente para ele deixam de ser validos. O ultimo administrador ativo nao pode ser desativado nem ter seu perfil alterado.
+
