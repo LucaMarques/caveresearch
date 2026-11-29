@@ -55,7 +55,7 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 ### 3
 
 - [x] CRUD de coleta cientifica e suas associacoes.
-- [x]  CRUD de amostra.
+- [x] CRUD de amostra.
 - [x] Implementar e verificar envio e download da fotografia de amostra, se previsto no contrato da API.
 - [x] Concluir e verificar o CRUD de equipamento: ja existem endpoints e DTOs, mas faltam paginacao, tratamento de conflitos, documentacao e verificacao integrada.
 - [x] CRUD de movimentacao de equipamento.

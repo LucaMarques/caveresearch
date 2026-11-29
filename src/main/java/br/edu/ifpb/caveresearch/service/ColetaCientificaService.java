@@ -1,5 +1,7 @@
 package br.edu.ifpb.caveresearch.service;
 
+import br.edu.ifpb.caveresearch.exception.InvalidDataException;
+import java.util.Objects;
 import br.edu.ifpb.caveresearch.dto.coleta.ColetaCientificaRequest;
 import br.edu.ifpb.caveresearch.dto.coleta.ColetaCientificaResponse;
 import br.edu.ifpb.caveresearch.exception.ConflictException;
@@ -82,6 +84,10 @@ public class ColetaCientificaService {
         if (!coleta.getAmostras().isEmpty()) {
             throw new ConflictException("A coleta possui amostras associadas");
         }
+        coleta.getPesquisadorResponsavel().getColetaCientificas().remove(coleta);
+        coleta.getSetor().getColetas().remove(coleta);
+        coleta.getExpedicao().getColetas().remove(coleta);
+
         repository.delete(coleta);
     }
 
@@ -106,8 +112,37 @@ public class ColetaCientificaService {
     }
 
     private void associarRelacionamentos(ColetaCientifica coleta, ColetaCientificaRequest dto) {
-        coleta.setPesquisadorResponsavel(encontrarPesquisador(dto.idPesquisador()));
-        coleta.setSetor(encontrarSetor(dto.idSetor()));
-        coleta.setExpedicao(encontrarExpedicao(dto.idExpedicao()));
+        Pesquisador pesquisador = encontrarPesquisador(dto.idPesquisador());
+        SetorPesquisa setor = encontrarSetor(dto.idSetor());
+        Expedicao expedicao = encontrarExpedicao(dto.idExpedicao());
+
+        if (!Objects.equals(setor.getCaverna().getIdCaverna(), expedicao.getCaverna().getIdCaverna())) {
+            throw new InvalidDataException("O setor não pertence à caverna da expedição");
+        }
+
+        if (coleta.getExpedicao() != null && !Objects.equals(coleta.getExpedicao().getIdExpedicao(), expedicao.getIdExpedicao())) {
+            throw new ConflictException("Não é permitido alterar a expedição da coleta");
+        }
+
+        if (coleta.getPesquisadorResponsavel() != null && !Objects.equals(coleta.getPesquisadorResponsavel().getIdPessoa(),
+                pesquisador.getIdPessoa())) {
+            coleta.getPesquisadorResponsavel().getColetaCientificas().remove(coleta);
+        }
+
+        if (coleta.getSetor() != null && !Objects.equals(coleta.getSetor().getIdSetor(), setor.getIdSetor())) {
+            coleta.getSetor().getColetas().remove(coleta);
+        }
+
+        if (!pesquisador.getColetaCientificas().contains(coleta)) {
+            pesquisador.addColetaCientifica(coleta);
+        }
+
+        if (!setor.getColetas().contains(coleta)) {
+            setor.addColeta(coleta);
+        }
+
+        if (!expedicao.getColetas().contains(coleta)) {
+            expedicao.addColeta(coleta);
+        }
     }
 }
