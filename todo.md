@@ -54,13 +54,14 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 
 ### 3
 
-- [ ] CRUD de coleta cientifica e suas associacoes.
-- [x] CRUD de amostra.
+- [x] CRUD de coleta cientifica e suas associacoes.
+- [x]  CRUD de amostra.
+- [x] Implementar e verificar envio e download da fotografia de amostra, se previsto no contrato da API.
 - [x] Concluir e verificar o CRUD de equipamento: ja existem endpoints e DTOs, mas faltam paginacao, tratamento de conflitos, documentacao e verificacao integrada.
-- [ ] CRUD de movimentacao de equipamento.
+- [x] CRUD de movimentacao de equipamento.
 - [x] Tratamento global de erros, validacao, respostas 401/403 e testes da seguranca; erros dos recursos da tarefa 1 integrados. Incluir instante, status, mensagem, caminho e erros por campo; tratar 401/403 tambem na cadeia de filtros.
-- [x] Revisar e testar as permissoes em todas as operacoes e aplicar `@PreAuthorize` em todos os endpoints sob sua responsabilidade.
+- [x] Revisar e testar as permissoes em todas as operacoes e aplicar @PreAuthorize em todos os endpoints sob sua responsabilidade.
 - [x] Criar gerenciamento de usuarios e perfis restrito a administradores, com senhas BCrypt e invalidacao de tokens ao alterar perfil ou status.
-- [x] Verificar a criacao de `token_version` em banco novo; o projeto usara um banco novo, sem migracao de dados antigos.
+- [x] Verificar a criacao de token_version em banco novo; o projeto usara um banco novo, sem migracao de dados antigos.
 - [x] Verificar a regra do ultimo administrador sob alteracoes simultaneas e testar revogacao de JWT, 401 e 403 com usuarios distintos.
 
