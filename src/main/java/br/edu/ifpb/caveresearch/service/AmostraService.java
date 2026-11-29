@@ -33,13 +33,10 @@ public class AmostraService {
 
     @Transactional
     public AmostraResponse cadastrar(AmostraRequest dto) {
-
         validarDados(dto);
 
         if (repository.existsByCodigoCampo(dto.codigoCampo())) {
-            throw new ConflictException(
-                    "Código de campo já cadastrado"
-            );
+            throw new ConflictException("Código de campo já cadastrado");
         }
 
         ColetaCientifica coleta = encontrarColeta(dto.idColeta());
@@ -47,7 +44,7 @@ public class AmostraService {
         Amostra amostra = mapper.toEntity(dto);
 
         amostra.setIdAmostra(null);
-        amostra.setColeta(coleta);
+        coleta.addAmostra(amostra);
 
         Amostra salvo = repository.save(amostra);
 
@@ -70,22 +67,21 @@ public class AmostraService {
     }
 
     @Transactional
-    public AmostraResponse atualizar(
-            Long id, AmostraRequest dto) {
+    public AmostraResponse atualizar(Long id, AmostraRequest dto) {
 
         Amostra amostra = encontrar(id);
 
         validarDados(dto);
 
-        if (repository.existsByCodigoCampoAndIdAmostraNot(
-                dto.codigoCampo(), id)) {
-
-            throw new ConflictException(
-                    "Código de campo já utilizado por outra amostra"
-            );
+        if (repository.existsByCodigoCampoAndIdAmostraNot(dto.codigoCampo(), id)) {
+            throw new ConflictException("Código de campo já utilizado por outra amostra");
         }
 
         ColetaCientifica coleta = encontrarColeta(dto.idColeta());
+
+        if (!amostra.getColeta().getIdColeta().equals(coleta.getIdColeta())) {
+            throw new ConflictException("Não é permitido alterar a coleta de uma amostra");
+        }
 
         amostra.setCodigoCampo(dto.codigoCampo());
         amostra.setMassaOuVolume(dto.massaOuVolume());
@@ -95,16 +91,14 @@ public class AmostraService {
         amostra.setCondicaoConservacao(dto.condicaoConservacao());
         amostra.setMaterialPerigoso(dto.materialPerigoso());
         amostra.setObservacoes(dto.observacoes());
-        amostra.setColeta(coleta);
 
         return mapper.toDTO(repository.save(amostra));
     }
 
     @Transactional
     public void excluir(Long id) {
-
         Amostra amostra = encontrar(id);
-
+        amostra.getColeta().getAmostras().remove(amostra);
         repository.delete(amostra);
     }
 
