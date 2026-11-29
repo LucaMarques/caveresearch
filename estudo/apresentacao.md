@@ -183,3 +183,21 @@ As listagens paginadas de planos, autorizacoes e relatorios usam projecoes JPQL 
 Um setor vinculado a expedicoes nao pode ser transferido para outra caverna: a operacao retorna 409. Quando nao ha expedicoes associadas, a troca continua permitida. A regra evita que as expedicoes referenciem setores de outra caverna; a validacao dos setores escolhidos em uma expedicao continua na tarefa 2.
 
 A integracao foi verificada com PostgreSQL temporario: operacoes dos cinco CRUDs, status 400/401/403/404/409/413, listagens com e sem arquivo e bloqueio da troca de caverna de setor vinculado. As projecoes retornam apenas os campos do DTO e a verificacao de existencia do PDF.
+
+## Usuarios, perfis e tokens
+
+A administracao de usuarios esta em `/api/usuarios` e exige o perfil ADMINISTRADOR. O administrador pode cadastrar e consultar usuarios, alterar o perfil e ativar ou desativar uma conta. O cadastro recebe login, senha e perfil; a senha e armazenada com BCrypt e nao faz parte da resposta. O sistema impede desativar ou mudar o perfil do ultimo administrador ativo.
+
+Apos o login, o JWT leva o perfil e a versao do token. Em cada requisicao autenticada, o `UsuarioTokenValidator` consulta o usuario no banco e verifica se ele continua ativo e se perfil e versao correspondem aos do token. Alterar o perfil ou o status incrementa a versao; assim, tokens anteriores deixam de ser aceitos e o usuario precisa autenticar-se novamente.
+
+Para demonstrar: como administrador, cadastre um usuario CONSULTA, autentique-o e confira que ele pode consultar, mas nao criar. Altere seu perfil ou desative-o usando o token do administrador e tente novamente com o token antigo: a resposta esperada e 401. Um usuario com perfil insuficiente e token valido recebe 403. Os endpoints de usuarios, amostras e equipamentos informam o esquema Bearer na documentacao Swagger.
+
+## Verificacao de usuarios e concorrencia
+
+Em banco PostgreSQL novo, o Hibernate criou `token_version` como `bigint` obrigatorio. O projeto usa banco novo; a inicializacao automatica nao faz migracao de tabelas antigas com usuarios existentes.
+
+As alteracoes de perfil e status bloqueiam os administradores ativos em ordem de identificador dentro da transacao. Isso faz as operacoes concorrentes aguardarem antes de conferir se resta outro administrador. Foram verificadas duas desativacoes simultaneas e uma desativacao concorrente com mudanca de perfil: em cada caso, uma operacao foi aceita e a outra recebeu 409.
+
+Tambem foram verificados tokens invalidos apos mudanca de perfil e desativacao, 401 sem autenticacao e 403 com perfil insuficiente. Os CRUDs de equipamento e amostra foram exercitados com PostgreSQL, incluindo paginacao, duplicidade e manutencao dos dados apos requisicao invalida. O modelo de amostra possui fotografia; o endpoint de arquivo ainda precisa ser implementado e verificado.
+
+Se o tratamento de erros mudar, repetir as verificacoes dos codigos e do corpo das respostas depois da integracao. As regras de persistencia, permissao e concorrencia podem ser verificadas antes.
