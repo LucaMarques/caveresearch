@@ -2,6 +2,7 @@ package br.edu.ifpb.caveresearch.service;
 
 import br.edu.ifpb.caveresearch.exception.ConflictException;
 import br.edu.ifpb.caveresearch.exception.InvalidDataException;
+import br.edu.ifpb.caveresearch.exception.ResourceNotFoundException;
 import br.edu.ifpb.caveresearch.mapper.EquipamentoMapper;
 import br.edu.ifpb.caveresearch.model.entity.Equipamento;
 import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequest;
@@ -89,8 +90,7 @@ public class EquipamentoService {
 
     private Equipamento encontrar(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Equipamento não encontrado: " + id
                 ));
     }

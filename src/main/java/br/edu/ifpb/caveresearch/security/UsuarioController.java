@@ -92,10 +92,10 @@ public class UsuarioController {
         return ResponseEntity.created(uri).body(salvo);
     }
 
-    @Operation(summary = "Listar equipamentos com paginação e ordenação")
+    @Operation(summary = "Listar usuários com paginação e ordenação")
     @ApiResponse(
             responseCode = "200",
-            description = "Usuário listados com sucesso"
+            description = "Usuários listados com sucesso"
     )
     @GetMapping
     public ResponseEntity<Page<UsuarioResponse>> listar(

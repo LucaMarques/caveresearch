@@ -22,7 +22,7 @@ public class UsuarioTokenValidator implements OAuth2TokenValidator<Jwt> {
                 .filter(Usuario::isAtivo)
                 .filter(usuario -> usuario.getPerfil().name().equals(jwt.getClaimAsString("perfil")))
                 .filter(usuario ->
-                        versao instanceof Number numero && numero.longValue() == usuario.getTokenVersion()))
+                        versao instanceof Number numero && numero.longValue() == usuario.getTokenVersion())
                 .isPresent();
 
         if(!valido) {
@@ -30,5 +30,7 @@ public class UsuarioTokenValidator implements OAuth2TokenValidator<Jwt> {
                     new OAuth2Error("invalid_token", "Token não é mais válido", null)
             );
         }
+
+        return OAuth2TokenValidatorResult.success();
     }
 }

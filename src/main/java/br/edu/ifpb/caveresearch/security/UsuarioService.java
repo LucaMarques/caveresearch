@@ -28,7 +28,7 @@ public class UsuarioService {
     @Transactional
     public UsuarioResponse cadastrar(UsuarioRequest request) {
         if (repository.existsByLogin(request.login())) {
-            throw new ConflictException("Login já cadsatrado");
+            throw new ConflictException("Login já cadastrado");
         }
 
         if (request.senha().getBytes(StandardCharsets.UTF_8).length > 72) {
@@ -57,14 +57,23 @@ public class UsuarioService {
     @Transactional
     public UsuarioResponse alterarPerfil(Long id, PerfilRequest request) {
         Usuario usuario = encontrar(id);
+
+        if (request.perfil() != Perfil.ADMINISTRADOR) {
+            validarUltimoAdministrador(usuario);
+        }
+
         usuario.setPerfil(request.perfil());
+
         return toDTO(repository.save(usuario));
     }
 
     @Transactional
     public UsuarioResponse alterarStatus(Long id, StatusRequest dto) {
-
         Usuario usuario = encontrar(id);
+
+        if (!dto.ativo()) {
+            validarUltimoAdministrador(usuario);
+        }
 
         usuario.setAtivo(dto.ativo());
 
@@ -85,5 +94,17 @@ public class UsuarioService {
                 usuario.getPerfil(),
                 usuario.isAtivo()
         );
+    }
+
+    private void validarUltimoAdministrador(Usuario usuario) {
+        if (usuario.isAtivo()
+                && usuario.getPerfil() == Perfil.ADMINISTRADOR
+                && repository.countByPerfilAndAtivoTrue(
+                Perfil.ADMINISTRADOR) <= 1) {
+
+            throw new ConflictException(
+                    "Não é permitido desativar ou alterar o perfil " + "do último administrador ativo"
+            );
+        }
     }
 }
