@@ -6,6 +6,8 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.web.PageableDefault;
@@ -25,6 +27,8 @@ import java.net.URI;
 
 @RestController
 @RequestMapping("/api/coletas-cientificas")
+@Tag(name = "Coletas cientificas", description = "Gerenciamento de coletas cientificas")
+@SecurityRequirement(name = "bearerAuth")
 @ApiResponses({
         @ApiResponse(
                 responseCode = "401",

@@ -31,7 +31,7 @@ Dados invalidos devem produzir 400. Codigo ambiental duplicado e exclusao que vi
 3. Crie uma caverna com o JSON abaixo. Confira o 201 e o cabecalho `Location`, guardando o identificador retornado.
 4. Liste com `page`, `size` e `sort`; busque pelo identificador e substitua os dados com PUT. Envie novamente o objeto completo, alterando os campos desejados.
 5. Tente cadastro com codigo repetido e com dados invalidos; consulte um ID inexistente. Por fim, remova uma caverna sem dependencias.
-6. Repita uma consulta sem token e uma escrita com perfil CONSULTA para demonstrar 401 e 403. A criacao de usuarios adicionais ainda depende da tarefa 3; ate la, e necessario preparar o usuario de consulta no banco com senha BCrypt.
+6. Repita uma consulta sem token e uma escrita com perfil CONSULTA para demonstrar 401 e 403. Um administrador pode criar o usuario de consulta pelo endpoint de usuarios.
 
 ```json
 {
@@ -180,7 +180,7 @@ Os controladores usam o tratamento global para conflitos; o `ResponseStatusExcep
 
 As listagens paginadas de planos, autorizacoes e relatorios usam projecoes JPQL que retornam os campos do DTO e verificam no banco se o arquivo existe, sem retornar os bytes do PDF. O download continua buscando o arquivo individualmente.
 
-Um setor vinculado a expedicoes nao pode ser transferido para outra caverna: a operacao retorna 409. Quando nao ha expedicoes associadas, a troca continua permitida. A regra evita que as expedicoes referenciem setores de outra caverna; a validacao dos setores escolhidos em uma expedicao continua na tarefa 2.
+Um setor vinculado a expedicoes ou coletas nao pode ser transferido para outra caverna: a operacao retorna 409. Sem esses vinculos, a troca continua permitida. A regra evita que expedicoes e coletas referenciem setores de outra caverna; a validacao dos setores escolhidos em uma expedicao continua na tarefa 2.
 
 A integracao foi verificada com PostgreSQL temporario: operacoes dos cinco CRUDs, status 400/401/403/404/409/413, listagens com e sem arquivo e bloqueio da troca de caverna de setor vinculado. As projecoes retornam apenas os campos do DTO e a verificacao de existencia do PDF.
 
@@ -198,6 +198,14 @@ Em banco PostgreSQL novo, o Hibernate criou `token_version` como `bigint` obriga
 
 As alteracoes de perfil e status bloqueiam os administradores ativos em ordem de identificador dentro da transacao. Isso faz as operacoes concorrentes aguardarem antes de conferir se resta outro administrador. Foram verificadas duas desativacoes simultaneas e uma desativacao concorrente com mudanca de perfil: em cada caso, uma operacao foi aceita e a outra recebeu 409.
 
-Tambem foram verificados tokens invalidos apos mudanca de perfil e desativacao, 401 sem autenticacao e 403 com perfil insuficiente. Os CRUDs de equipamento e amostra foram exercitados com PostgreSQL, incluindo paginacao, duplicidade e manutencao dos dados apos requisicao invalida. O modelo de amostra possui fotografia; o endpoint de arquivo ainda precisa ser implementado e verificado.
+Tambem foram verificados tokens invalidos apos mudanca de perfil e desativacao, 401 sem autenticacao e 403 com perfil insuficiente. Os CRUDs de equipamento e amostra foram exercitados com PostgreSQL, incluindo paginacao, duplicidade e manutencao dos dados apos requisicao invalida. O modelo de amostra possui fotografia, mas o envio e o download desse campo nao fazem parte do escopo atual.
 
 Se o tratamento de erros mudar, repetir as verificacoes dos codigos e do corpo das respostas depois da integracao. As regras de persistencia, permissao e concorrencia podem ser verificadas antes.
+
+## Coletas e movimentacoes
+
+O recurso `/api/coletas-cientificas` liga uma coleta a um pesquisador, a um setor e a uma expedicao. O servico valida que o setor pertence a caverna da expedicao e impede excluir uma coleta com amostras associadas. A expedicao de uma coleta ja criada nao pode ser alterada.
+
+O recurso `/api/movimentacoes-equipamento` registra retirada e devolucao vinculadas a um equipamento, uma expedicao e uma pessoa responsavel. A devolucao nao pode anteceder a retirada, e o estado de retorno exige uma data de devolucao efetiva. Ambos os recursos usam DTOs, paginacao e autorizacao por perfil; suas operacoes sao descritas no Swagger.
+
+Os dois CRUDs foram verificados por HTTP com PostgreSQL temporario, incluindo criacao, consulta, paginacao, atualizacao, exclusao e conflitos de integridade. Um usuario CONSULTA conseguiu listar os recursos e recebeu 403 ao tentar cria-los. Como o CRUD de expedicao e de pesquisador ainda esta pendente, os registros necessarios para a verificacao foram preparados diretamente no banco temporario.
