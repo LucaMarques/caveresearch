@@ -28,9 +28,15 @@ public class AutenticacaoService {
                 .orElseThrow(() -> new BadCredentialsException("Credenciais invalidas"));
         Instant agora = Instant.now();
         long duracao = 3600;
-        JwtClaimsSet claims = JwtClaimsSet.builder().issuer("caveresearch")
-                .subject(usuario.getLogin()).issuedAt(agora).expiresAt(agora.plusSeconds(duracao))
-                .claim("perfil", usuario.getPerfil().name()).build();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("caveresearch")
+                .subject(usuario.getLogin())
+                .issuedAt(agora)
+                .expiresAt(agora.plusSeconds(duracao))
+                .claim("perfil", usuario.getPerfil().name())
+                .claim("tokenVersion", usuario.getTokenVersion())
+                .build();
+
         String token = encoder.encode(JwtEncoderParameters.from(
                 JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
         return new TokenResponse(token, "Bearer", duracao);

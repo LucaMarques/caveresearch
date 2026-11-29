@@ -2,11 +2,12 @@ package br.edu.ifpb.caveresearch.service;
 
 import br.edu.ifpb.caveresearch.exception.ConflictException;
 import br.edu.ifpb.caveresearch.exception.InvalidDataException;
+import br.edu.ifpb.caveresearch.exception.ResourceNotFoundException;
 import br.edu.ifpb.caveresearch.mapper.EquipamentoMapper;
 import br.edu.ifpb.caveresearch.model.entity.Equipamento;
-import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequestDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequest;
 import br.edu.ifpb.caveresearch.repository.spring.EquipamentoJpaRepository;
-import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponseDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
@@ -25,7 +26,7 @@ public class EquipamentoService {
     }
 
     @Transactional
-    public EquipamentoResponseDTO cadastrar(EquipamentoRequestDTO dto) {
+    public EquipamentoResponse cadastrar(EquipamentoRequest dto) {
         validarDados(dto);
 
         if (repository.existsByCodigoPatrimonial(dto.codigoPatrimonial())) {
@@ -42,19 +43,19 @@ public class EquipamentoService {
     }
 
     @Transactional(readOnly = true)
-    public Page<EquipamentoResponseDTO> listar(Pageable pageable) {
+    public Page<EquipamentoResponse> listar(Pageable pageable) {
         return repository.findAll(pageable)
                 .map(mapper::toDTO);
     }
 
     @Transactional(readOnly = true)
-    public EquipamentoResponseDTO buscarPorId(Long id) {
+    public EquipamentoResponse buscarPorId(Long id) {
         Equipamento equipamento = encontrar(id);
         return mapper.toDTO(equipamento);
     }
 
     @Transactional
-    public EquipamentoResponseDTO atualizar(Long id, EquipamentoRequestDTO dto) {
+    public EquipamentoResponse atualizar(Long id, EquipamentoRequest dto) {
         Equipamento equipamento = encontrar(id);
 
         validarDados(dto);
@@ -89,13 +90,12 @@ public class EquipamentoService {
 
     private Equipamento encontrar(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Equipamento não encontrado: " + id
                 ));
     }
 
-    private void validarDados(EquipamentoRequestDTO dto) {
+    private void validarDados(EquipamentoRequest dto) {
         if (dto.dataUltimaManutencao() != null && dto.dataUltimaManutencao().isBefore(dto.dataCompra())) {
             throw new InvalidDataException("A data da manutenção não pode ser anterior à compra");
         }
