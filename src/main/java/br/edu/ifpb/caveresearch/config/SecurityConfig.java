@@ -20,6 +20,8 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import br.edu.ifpb.caveresearch.security.UsuarioTokenValidator;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import java.util.List;
 
 @Configuration
@@ -32,10 +34,22 @@ public class SecurityConfig {
         if (bytes.length < 32) throw new IllegalStateException("JWT_SECRET deve ter pelo menos 32 bytes");
         return new SecretKeySpec(bytes, "HmacSHA256");
     }
+
     @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
-    @Bean JwtDecoder jwtDecoder(SecretKey key) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("caveresearch"));
+
+    @Bean JwtDecoder jwtDecoder(SecretKey key, UsuarioTokenValidator usuarioTokenValidator) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder
+                .withSecretKey(key)
+                .macAlgorithm(MacAlgorithm.HS256)
+                .build();
+
+        decoder.setJwtValidator(
+                new DelegatingOAuth2TokenValidator<>(
+                        JwtValidators.createDefaultWithIssuer("caveresearch"),
+                        usuarioTokenValidator
+                )
+        );
+
         return decoder;
     }
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }

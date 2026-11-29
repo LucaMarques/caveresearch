@@ -1,7 +1,7 @@
 package br.edu.ifpb.caveresearch.controller;
 
-import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequestDTO;
-import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponseDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequest;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponse;
 import br.edu.ifpb.caveresearch.service.EquipamentoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -65,7 +65,7 @@ public class EquipamentoController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Dados inválidos ou falha de validacao",
+                    description = "Dados inválidos ou falha de validação",
                     content = @Content(
                             schema = @Schema(implementation = ErrorResponse.class)
                     )
@@ -80,8 +80,8 @@ public class EquipamentoController {
     })
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'PESQUISADOR')")
-    public ResponseEntity<EquipamentoResponseDTO> cadastrar(@Valid @RequestBody EquipamentoRequestDTO dto) {
-        EquipamentoResponseDTO salvo = service.cadastrar(dto);
+    public ResponseEntity<EquipamentoResponse> cadastrar(@Valid @RequestBody EquipamentoRequest dto) {
+        EquipamentoResponse salvo = service.cadastrar(dto);
 
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentRequest()
@@ -99,7 +99,7 @@ public class EquipamentoController {
     )
     @GetMapping
     @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
-    public ResponseEntity<Page<EquipamentoResponseDTO>> listar(
+    public ResponseEntity<Page<EquipamentoResponse>> listar(
             @ParameterObject @PageableDefault(size = 10, sort = "idEquipamento")
             Pageable pageable) {
         return ResponseEntity.ok(service.listar(pageable));
@@ -128,7 +128,7 @@ public class EquipamentoController {
     })
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'PESQUISADOR', 'CONSULTA')")
-    public ResponseEntity<EquipamentoResponseDTO> buscarPorId(
+    public ResponseEntity<EquipamentoResponse> buscarPorId(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(service.buscarPorId(id));
@@ -164,9 +164,9 @@ public class EquipamentoController {
     })
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'PESQUISADOR')")
-    public ResponseEntity<EquipamentoResponseDTO> atualizar(
+    public ResponseEntity<EquipamentoResponse> atualizar(
             @PathVariable Long id,
-            @Valid @RequestBody EquipamentoRequestDTO dto) {
+            @Valid @RequestBody EquipamentoRequest dto) {
 
         return ResponseEntity.ok(service.atualizar(id, dto));
     }

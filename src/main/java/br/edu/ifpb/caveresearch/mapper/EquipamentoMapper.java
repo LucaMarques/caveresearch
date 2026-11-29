@@ -1,8 +1,8 @@
 package br.edu.ifpb.caveresearch.mapper;
 
 import br.edu.ifpb.caveresearch.model.entity.Equipamento;
-import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequestDTO;
-import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponseDTO;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoRequest;
+import br.edu.ifpb.caveresearch.dto.equipamento.EquipamentoResponse;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -13,10 +13,10 @@ public class EquipamentoMapper {
     private final ModelMapper mapper = new ModelMapper();
 
     public EquipamentoMapper() {
-        mapper.createTypeMap(EquipamentoRequestDTO.class, Equipamento.class
+        mapper.createTypeMap(EquipamentoRequest.class, Equipamento.class
         ).setConverter(context -> {
 
-            EquipamentoRequestDTO dto = context.getSource();
+            EquipamentoRequest dto = context.getSource();
 
             return Equipamento.builder()
                     .codigoPatrimonial(dto.codigoPatrimonial())
@@ -32,12 +32,12 @@ public class EquipamentoMapper {
         });
     }
 
-    public Equipamento toEntity(EquipamentoRequestDTO dto) {
+    public Equipamento toEntity(EquipamentoRequest dto) {
         return mapper.map(dto, Equipamento.class);
     }
 
-    public EquipamentoResponseDTO toDTO(Equipamento e) {
-        return new EquipamentoResponseDTO(
+    public EquipamentoResponse toDTO(Equipamento e) {
+        return new EquipamentoResponse(
                 e.getIdEquipamento(),
                 e.getCodigoPatrimonial(),
                 e.getNomeEquipamento(),
