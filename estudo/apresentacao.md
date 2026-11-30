@@ -1,6 +1,6 @@
 # Estudo para a apresentacao - tarefa 1
 
-Este documento acompanha os CRUDs de cavernas e setores da tarefa 1. Os outros recursos e o tratamento global de erros continuam no [todo.md](../todo.md).
+Este documento acompanha a implementacao e a demonstracao da API. O andamento das tarefas esta no [todo.md](../todo.md).
 
 ## Caminho de uma requisicao
 
@@ -101,7 +101,7 @@ Os valores aceitos para `dificuldade` sao `BAIXO`, `MODERADO`, `ALTO` e `EXTREMO
 
 ## Planos, autorizacoes e relatorios
 
-Cada plano de seguranca, autorizacao ambiental ou relatorio final pertence a uma expedicao. A chave estrangeira unica nas entidades limita a associacao a um registro de cada tipo por expedicao. Os pedidos enviam somente `idExpedicao`; o servico verifica se a expedicao existe e vincula os dois lados da associacao. Como a relacao inversa usa `orphanRemoval`, o PUT preserva a expedicao original; uma tentativa de troca retorna 409. O CRUD de expedicao pertence a tarefa 2.
+Cada plano de seguranca, autorizacao ambiental ou relatorio final pertence a uma expedicao. A chave estrangeira unica nas entidades limita a associacao a um registro de cada tipo por expedicao. Os pedidos enviam somente `idExpedicao`; o servico verifica se a expedicao existe e vincula os dois lados da associacao. Como a relacao inversa usa `orphanRemoval`, o PUT preserva a expedicao original; uma tentativa de troca retorna 409. O cadastro da expedicao tambem recebe e cria seu plano de seguranca.
 
 | Recurso | Caminho |
 | --- | --- |
@@ -180,7 +180,7 @@ Os controladores usam o tratamento global para conflitos; o `ResponseStatusExcep
 
 As listagens paginadas de planos, autorizacoes e relatorios usam projecoes JPQL que retornam os campos do DTO e verificam no banco se o arquivo existe, sem retornar os bytes do PDF. O download continua buscando o arquivo individualmente.
 
-Um setor vinculado a expedicoes ou coletas nao pode ser transferido para outra caverna: a operacao retorna 409. Sem esses vinculos, a troca continua permitida. A regra evita que expedicoes e coletas referenciem setores de outra caverna; a validacao dos setores escolhidos em uma expedicao continua na tarefa 2.
+Um setor vinculado a expedicoes ou coletas nao pode ser transferido para outra caverna: a operacao retorna 409. Sem esses vinculos, a troca continua permitida. A regra evita que expedicoes e coletas referenciem setores de outra caverna; o servico de expedicao tambem valida os setores recebidos.
 
 A integracao foi verificada com PostgreSQL temporario: operacoes dos cinco CRUDs, status 400/401/403/404/409/413, listagens com e sem arquivo e bloqueio da troca de caverna de setor vinculado. As projecoes retornam apenas os campos do DTO e a verificacao de existencia do PDF.
 
@@ -208,4 +208,64 @@ O recurso `/api/coletas-cientificas` liga uma coleta a um pesquisador, a um seto
 
 O recurso `/api/movimentacoes-equipamento` registra retirada e devolucao vinculadas a um equipamento, uma expedicao e uma pessoa responsavel. A devolucao nao pode anteceder a retirada, e o estado de retorno exige uma data de devolucao efetiva. Ambos os recursos usam DTOs, paginacao e autorizacao por perfil; suas operacoes sao descritas no Swagger.
 
-Os dois CRUDs foram verificados por HTTP com PostgreSQL temporario, incluindo criacao, consulta, paginacao, atualizacao, exclusao e conflitos de integridade. Um usuario CONSULTA conseguiu listar os recursos e recebeu 403 ao tentar cria-los. Como o CRUD de expedicao e de pesquisador ainda esta pendente, os registros necessarios para a verificacao foram preparados diretamente no banco temporario.
+Os dois CRUDs foram verificados por HTTP com PostgreSQL temporario, incluindo criacao, consulta, paginacao, atualizacao, exclusao e conflitos de integridade. Um usuario CONSULTA conseguiu listar os recursos e recebeu 403 ao tentar cria-los. Na primeira verificacao, os registros de expedicao e pesquisador foram preparados diretamente no banco temporario.
+
+Na verificacao posterior, os CRUDs de expedicao e pesquisador ja estavam implementados e foram consultados com os dados da carga de demonstracao.
+
+## Expedicoes e consulta Criteria
+
+Uma expedicao pertence a uma caverna e recebe um plano de seguranca no cadastro. Os setores informados precisam pertencer a mesma caverna. O servico verifica as datas e impede trocar a caverna quando existem coletas; na exclusao, movimentacoes vinculadas impedem a remocao. O controlador usa DTOs e delega as regras ao servico transacional.
+
+A rota `GET /api/expedicoes/filtro` aceita filtros opcionais de titulo, situacao, identificador da caverna e inicio previsto. O fragmento customizado do repositorio usa `EntityManager`, `CriteriaBuilder` e `CriteriaQuery`: cria um predicado para cada filtro presente e combina os predicados. Outra consulta conta os resultados para montar a pagina. O filtro por caverna utiliza uma associacao singular, por isso nao multiplica as linhas como um join com colecao. A consulta respeita `sort` nos campos permitidos e, sem ordenacao, usa inicio previsto e identificador crescentes. O carregamento dos setores usa lotes, sem aplicar fetch de colecao na consulta paginada.
+
+No PostgreSQL, a consulta de uma pagina com quatro expedicoes produziu uma consulta adicional para os setores, usando `id_expedicao = any (?)` para buscar os vinculos em lote.
+
+O cadastro de participacoes e a alteracao da expedicao bloqueiam a linha da expedicao durante a transacao. Assim, duas inscricoes simultaneas aguardam a conferencia da capacidade: ao disputar uma vaga, uma foi criada e a outra recebeu 409 no teste com PostgreSQL.
+
+Para explicar o SQL, mostre que os filtros aparecem no `WHERE` com parametros, que `JOIN` busca a caverna, que a consulta de contagem calcula o total e que `OFFSET` e limite selecionam a pagina. A versao completa esta no [relatorio](../docs/relatorio.md). Ative `SPRING_JPA_SHOW_SQL=true` para ver as consultas no console.
+
+## JSON de erros
+
+O `GlobalExceptionHandler` trata excecoes dos controladores; o `SecurityResponseHandler` implementa `AuthenticationEntryPoint` e `AccessDeniedHandler` para falhas que ocorrem na cadeia de filtros. Ambos usam `ErrorResponse`. Exemplo de validacao:
+
+```json
+{
+  "timestamp": "2026-11-30T12:00:00Z",
+  "status": 400,
+  "message": "Falha na validação dos dados",
+  "path": "/api/cavernas",
+  "errors": { "nomeOficial": "não deve estar em branco" }
+}
+```
+
+`timestamp` e o instante UTC, `status` e o codigo HTTP, `message` descreve o erro, `path` identifica a rota e `errors` relaciona campos invalidos; fora de erros de validacao, o objeto pode estar vazio. Credenciais ou token invalidos produzem 401, perfil insuficiente produz 403, recurso ausente produz 404 e conflito de integridade produz 409. O tratamento nao envia stack trace nem mensagens internas do banco ao cliente.
+
+## Roteiro de demonstracao
+
+1. Inicie um PostgreSQL novo e configure a aplicacao conforme o [README](../README.md). A carga de exemplo esta ativa por padrao; para exibir SQL, defina `SPRING_JPA_SHOW_SQL=true` no processo da aplicacao.
+2. Importe a [colecao Postman](../docs/demonstracao/caveresearch.postman_collection.json), execute primeiro os logins e depois a pasta **CRUDs minimos**, na ordem. Ela guarda os identificadores criados e remove a expedicao antes da caverna.
+3. Mostre tambem os cenarios 401 e 403 da colecao, uma entrada invalida com 400 e uma busca por ID inexistente com 404. Explique os campos do erro e a diferenca entre autenticacao e autorizacao.
+4. Execute a busca Criteria sem filtros e com os quatro filtros. Mostre o SQL no console e explique os predicados e a contagem. Abra a Swagger UI, autentique pelo botao Authorize e execute uma consulta.
+5. Mostre um upload e download de PDF e explique que permissoes de escrita e leitura sao diferentes. Os endpoints e exemplos adicionais estao nas [requisicoes HTTP](../docs/demonstracao/caveresearch-demo.http).
+
+Para uma demonstracao pelo terminal, `make demo` executa os dois CRUDs com `curl`, e `make permissoes` demonstra 401, 403, validacao e 404. Execute na raiz com a API iniciada; detalhes e requisitos estao no README.
+
+## Conferencia dos requisitos
+
+| Requisito | Evidencia e situacao |
+| --- | --- |
+| Dois CRUDs principais | Caverna e expedicao: criacao, listagem, busca, atualizacao e exclusao verificadas por HTTP com PostgreSQL. |
+| MVC, DTOs, validacao e persistencia | Controladores, servicos, repositorios, DTOs e mapeadores separados; escrita transacional e JPA com PostgreSQL. |
+| Criteria API | Fragmento customizado para expedicoes com quatro filtros opcionais, caverna e paginacao; verificadas consultas sem filtro, com quatro filtros e sem resultados. |
+| Erros e seguranca | JSON comum, BCrypt, JWT, usuarios persistidos, perfis e `@PreAuthorize`; verificados 400, 401, 403, 404 e 405. |
+| Demonstracao reproduzivel | Carga configuravel para banco novo, colecao Postman, comandos Make com curl e instrucoes no README; a apresentacao presencial deve ser executada pela equipe. |
+| Swagger, opcional | OpenAPI e interface acessiveis; operacoes e autenticacao Bearer documentadas. |
+
+A verificacao nao substitui a demonstracao em sala nem cobre todas as combinacoes de integridade e concorrencia dos CRUDs da equipe. A colecao deve ser executada em um banco de demonstracao, pois inclui exclusoes.
+
+## Alem do minimo pedido
+
+- Foram implementados CRUDs de outros recursos alem de caverna e expedicao, incluindo os cinco recursos da tarefa 1.
+- O envio e o download de PDF abrangem plano, autorizacao e relatorio, com validacao basica e limite de tamanho.
+- O gerenciamento de usuarios permite perfis, ativacao e desativacao, revogacao de tokens por versao e protecao do ultimo administrador ativo.
+- Ha Swagger com autenticacao Bearer e dados de demonstracao com perfis e associacoes diferentes.

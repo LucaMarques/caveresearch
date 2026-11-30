@@ -36,11 +36,13 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 - [x] Verificar o CRUD e os arquivos de autorizacao ambiental com PostgreSQL.
 - [x] Verificar o CRUD e os arquivos de relatorio final com PostgreSQL.
 - [x] Documentar os endpoints da tarefa 1, incluindo autenticacao, erros e multipart no Swagger.
-- [ ] Complementar a documentacao dos demais recursos conforme forem implementados.
+- [x] Complementar a documentacao dos recursos implementados e o roteiro de apresentacao.
 - [x] Verificar com PostgreSQL as listagens de planos, autorizacoes e relatorios sem carregamento de arquivos binarios.
 - [x] Verificar com PostgreSQL o bloqueio de troca da caverna de um setor ja vinculado a expedicoes ou coletas.
 - [x] Verificar os CRUDs de coleta cientifica e movimentacao de equipamento com PostgreSQL, incluindo paginacao, integridade e permissoes de consulta e escrita.
-- [ ] Validar integridade, transacoes, paginacao e arquivos dos demais CRUDs da equipe conforme forem implementados.
+- [x] Verificar operacoes de escrita, conflitos e paginacao dos CRUDs da equipe e arquivos dos recursos de expedicao; verificar concorrencia da capacidade de participacoes.
+- [x] Ajustar e verificar a ordenacao solicitada na consulta Criteria e agrupar o carregamento de setores em lotes.
+- [x] Verificar com PostgreSQL os CRUDs de caverna e expedicao, filtros Criteria, seguranca e listagens dos demais recursos.
 
 ### 2
 
@@ -50,7 +52,7 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 - [x] CRUD de pesquisador.
 - [x] CRUD de guia de espeleologia.
 - [x] Consulta dinamica de expedicoes com Criteria API, quatro filtros e paginacao.
-- [x] Preparar carga de dados reproduzivel e colecao de requisicoes para demonstracao. O `DatabaseSeeder` anterior ainda nao e executado automaticamente pelo Spring; incluir cenarios de usuarios e perfis distintos, associacoes e arquivos.
+- [x] Preparar carga de dados reproduzivel e colecao de requisicoes para demonstracao, incluindo usuarios de perfis distintos, associacoes e arquivos. A carga Spring esta ativada por padrao e pode ser desativada com `APP_SEED_ENABLED=false`.
 - [x] Explicar no relatorio a seguranca e o SQL da consulta Criteria.
 
 ### 3

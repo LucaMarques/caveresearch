@@ -25,7 +25,6 @@ import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import java.util.List;
 
 @Configuration
-// TODO [3]: Padronizar respostas 401/403 e testar autenticacao e autorizacao.
 @EnableMethodSecurity
 public class SecurityConfig {
     @Bean

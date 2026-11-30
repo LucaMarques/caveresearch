@@ -1,6 +1,7 @@
 package br.edu.ifpb.caveresearch.repository.spring;
 
 import br.edu.ifpb.caveresearch.dto.expedicao.ExpedicaoFiltroRequest;
+import br.edu.ifpb.caveresearch.exception.InvalidDataException;
 import br.edu.ifpb.caveresearch.model.entity.Expedicao;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -13,10 +14,12 @@ import jakarta.persistence.criteria.Root;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.query.QueryUtils;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Repository
 public class ExpedicaoJpaRepositoryImpl implements ExpedicaoJpaRepositoryCustom {
@@ -36,7 +39,15 @@ public class ExpedicaoJpaRepositoryImpl implements ExpedicaoJpaRepositoryCustom 
 
     List<Predicate> filtrosPrincipais = criarPredicados(filtro, cb, expedicao);
     query.where(filtrosPrincipais.toArray(new Predicate[0]));
-    query.orderBy(cb.asc(expedicao.get("inicioPrevisto")));
+    Set<String> ordenaveis = Set.of("idExpedicao", "codigo", "titulo", "inicioPrevisto", "terminoPrevisto", "situacao", "orcamentoAprovado");
+    pageable.getSort().forEach(order -> {
+      if (!ordenaveis.contains(order.getProperty())) {
+        throw new InvalidDataException("Campo de ordenacao invalido: " + order.getProperty());
+      }
+    });
+    query.orderBy(pageable.getSort().isSorted()
+        ? QueryUtils.toOrders(pageable.getSort(), expedicao, cb)
+        : List.of(cb.asc(expedicao.get("inicioPrevisto")), cb.asc(expedicao.get("idExpedicao"))));
 
     TypedQuery<Expedicao> typedQuery = entityManager.createQuery(query);
     typedQuery.setFirstResult((int) pageable.getOffset());

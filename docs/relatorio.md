@@ -132,13 +132,13 @@ Na consulta principal de dados, são aplicados dois `fetch` em relacionamentos `
 expedicao.fetch("caverna", JoinType.INNER);
 expedicao.fetch("planoSeguranca", JoinType.LEFT);
 ```
-- Isso traz os dados da `Caverna` (`idCaverna` e `nomeOficial`) e do `PlanoSeguranca` (`idPlanoSeguranca`) na **mesma consulta SQL**, evitando o problema N+1 ao converter cada `Expedicao` para `ExpedicaoResponse`.
-- Como `PlanoSeguranca.mapaRota` está mapeado com `@Lob @Basic(fetch = FetchType.LAZY)` e `ExpedicaoMapper.toDTO` acessa apenas `getIdPlanoSeguranca()`, o conteúdo binário do PDF não é transferido na listagem.
+- Isso busca `Caverna` e `PlanoSeguranca` junto com as expedições. O DTO também acessa os setores, carregados em lotes de ate 32 expedicoes por `@BatchSize`. Na verificacao com PostgreSQL, uma consulta adicional carregou os setores de quatro expedicoes usando `id_expedicao = any (?)`.
+- `PlanoSeguranca.mapaRota` está mapeado com `@Lob @Basic(fetch = FetchType.LAZY)`. Esse mapeamento, por si só, não garante que o binário fique fora da consulta em todas as configurações do Hibernate; confira o SQL e o carregamento efetivo antes de afirmar isso na apresentação.
 - A paginação é realizada diretamente no banco de dados via `setFirstResult((int) pageable.getOffset())` e `setMaxResults(pageable.getPageSize())`, pois nenhum `JOIN FETCH` em coleção (`OneToMany`/`ManyToMany`) é feito na query paginada.
 
-### 3. SQL Gerado pelo Hibernate para o PostgreSQL
+### 3. Exemplo de SQL para o PostgreSQL
 
-Quando os quatro filtros são informados na requisição, o Hibernate executa **duas consultas SQL parametrizadas** (com *bind parameters* `?`, prevenindo *SQL Injection*):
+O exemplo abaixo ilustra a consulta principal e a contagem com os quatro filtros. A seleção de colunas, os aliases e as consultas adicionais dependem da versão e da configuração do Hibernate e devem ser conferidos no console durante a demonstração. Os valores dos filtros são parâmetros (`?`).
 
 #### a) Consulta Principal Paginada (Dados + `JOIN FETCH` + `ORDER BY` + `OFFSET/LIMIT`)
 ```sql
@@ -205,4 +205,6 @@ WHERE
     AND e1_0.inicio_previsto >= ?;
 ```
 Caso algum dos 4 filtros seja omitido na requisição HTTP (por exemplo, enviando apenas `idCaverna=1`), o método `criarPredicados` não adiciona os predicados correspondentes e o SQL gerado contém na cláusula `WHERE` apenas `e1_0.id_caverna = ?`.
+
+A ordenacao usa os campos permitidos enviados em `sort`; sem esse parametro, usa `inicioPrevisto` e `idExpedicao` em ordem crescente. O SQL acima mostra um exemplo de ordenacao, que varia conforme a requisicao.
 

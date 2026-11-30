@@ -144,6 +144,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex, HttpServletRequest request){
+        if (ex instanceof org.springframework.web.ErrorResponse error) {
+            HttpStatusCode status = error.getStatusCode();
+            String message = status.is5xxServerError() ? "Erro interno do servidor"
+                    : status.value() == 405 ? "Metodo HTTP nao permitido" : "Requisicao invalida";
+            return ResponseEntity.status(status).headers(error.getHeaders()).body(new ErrorResponse(
+                    Instant.now(), status.value(), message, request.getRequestURI(), Map.of()));
+        }
         return buildResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "Erro interno do servidor",

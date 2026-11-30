@@ -14,6 +14,221 @@
   ],
   "item": [
     {
+      "name": "CRUDs minimos - executar em ordem",
+      "item": [
+        {
+          "name": "Criar caverna",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cavernas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeOficial\": \"Gruta Demonstracao\",\n  \"codigoAmbiental\": \"PB-DEMO-01\",\n  \"municipio\": \"Cabaceiras\",\n  \"unidadeFederativa\": \"PB\",\n  \"localizacao\": {\n    \"latitude\": -7.1,\n    \"longitude\": -36.1,\n    \"datumGeodesico\": \"SIRGAS 2000\"\n  },\n  \"altitude\": 10,\n  \"extensaoConhecida\": 100,\n  \"acessoPermitido\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('idCavernaCrud', pm.response.json().idCaverna);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar cavernas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cavernas?page=0&size=10"
+          }
+        },
+        {
+          "name": "Consultar caverna",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cavernas/{{idCavernaCrud}}"
+          }
+        },
+        {
+          "name": "Atualizar caverna",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cavernas/{{idCavernaCrud}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomeOficial\": \"Gruta Demonstracao Atualizada\",\n  \"codigoAmbiental\": \"PB-DEMO-01\",\n  \"municipio\": \"Cabaceiras\",\n  \"unidadeFederativa\": \"PB\",\n  \"localizacao\": {\n    \"latitude\": -7.1,\n    \"longitude\": -36.1,\n    \"datumGeodesico\": \"SIRGAS 2000\"\n  },\n  \"altitude\": 10,\n  \"extensaoConhecida\": 100,\n  \"acessoPermitido\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Criar expedicao",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedicoes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"EXP-DEMO-CRUD\",\n  \"titulo\": \"Expedicao demonstracao\",\n  \"objetivo\": \"Demonstrar a API\",\n  \"inicioPrevisto\": \"2027-03-10T07:30:00\",\n  \"terminoPrevisto\": \"2027-03-12T19:00:00\",\n  \"orcamentoAprovado\": 6200,\n  \"custoRealizado\": 0,\n  \"quantidadeMaximaParticipantes\": 5,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelamentoEmergencial\": false,\n  \"idCaverna\": {{idCavernaCrud}},\n  \"idsSetores\": [],\n  \"planoSeguranca\": {\n    \"procedimentosEvacuacao\": \"Saida principal\",\n    \"pontoExternoEncontro\": \"Base\",\n    \"tempoMaximoSemComunicacaoHoras\": 3,\n    \"telefoneEmergencia\": \"193\",\n    \"necessitaEquipeMedica\": false\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('idExpedicaoCrud', pm.response.json().idExpedicao);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar expedicoes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedicoes?page=0&size=10"
+          }
+        },
+        {
+          "name": "Consultar expedicao",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedicoes/{{idExpedicaoCrud}}"
+          }
+        },
+        {
+          "name": "Atualizar expedicao",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedicoes/{{idExpedicaoCrud}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"EXP-DEMO-CRUD\",\n  \"titulo\": \"Expedicao demonstracao atualizada\",\n  \"objetivo\": \"Demonstrar a API\",\n  \"inicioPrevisto\": \"2027-03-10T07:30:00\",\n  \"terminoPrevisto\": \"2027-03-12T19:00:00\",\n  \"orcamentoAprovado\": 6200,\n  \"custoRealizado\": 0,\n  \"quantidadeMaximaParticipantes\": 5,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelamentoEmergencial\": false,\n  \"idCaverna\": {{idCavernaCrud}},\n  \"idsSetores\": [],\n  \"planoSeguranca\": {\n    \"procedimentosEvacuacao\": \"Saida principal\",\n    \"pontoExternoEncontro\": \"Base\",\n    \"tempoMaximoSemComunicacaoHoras\": 3,\n    \"telefoneEmergencia\": \"193\",\n    \"necessitaEquipeMedica\": false\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Criteria sem filtros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedicoes/filtro?page=0&size=5"
+          }
+        },
+        {
+          "name": "Criteria com quatro filtros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedicoes/filtro?titulo=demonstracao&situacao=PLANEJADA&idCaverna={{idCavernaCrud}}&inicioAPartirDe=2027-01-01T00:00:00"
+          }
+        },
+        {
+          "name": "Excluir expedicao",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/expedicoes/{{idExpedicaoCrud}}"
+          }
+        },
+        {
+          "name": "Excluir caverna",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cavernas/{{idCavernaCrud}}"
+          }
+        }
+      ]
+    },
+    {
       "name": "1. Autenticacao e Perfis (Seed)",
       "item": [
         {

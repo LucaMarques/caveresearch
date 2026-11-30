@@ -94,7 +94,8 @@ public class ExpedicaoService {
 
   @Transactional
   public ExpedicaoResponse atualizar(Long id, ExpedicaoRequest dto) {
-    Expedicao expedicao = encontrar(id);
+    Expedicao expedicao = repository.findByIdForUpdate(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Expedição não encontrada: " + id));
     validarDatas(dto);
 
     if (repository.existsByCodigoAndIdExpedicaoNot(dto.codigo(), id)) {

@@ -41,7 +41,8 @@ public class ParticipacaoExpedicaoService {
 
   @Transactional
   public ParticipacaoExpedicaoResponse cadastrar(ParticipacaoExpedicaoRequest dto) {
-    Expedicao expedicao = encontrarExpedicao(dto.idExpedicao());
+    Expedicao expedicao = expedicaoRepository.findByIdForUpdate(dto.idExpedicao())
+        .orElseThrow(() -> new ResourceNotFoundException("Expedição não encontrada: " + dto.idExpedicao()));
     Pessoa pessoa = encontrarPessoa(dto.idPessoa());
 
     if (!pessoa.isSituacaoAtiva()) {

@@ -63,7 +63,29 @@ O projeto ja contem:
 - inicializacao Spring Boot em `Application`;
 - documentacao de modelagem e consultas em `docs/`.
 
-A API possui autenticacao JWT, gerenciamento de usuarios e endpoints para cavernas, setores, planos de seguranca, autorizacoes ambientais, relatorios finais, equipamentos e amostras. Os demais recursos estao em desenvolvimento. O schema local e atualizado pelo Hibernate via `spring.jpa.hibernate.ddl-auto=update`.
+A API possui autenticacao JWT, gerenciamento de usuarios e endpoints para os recursos do dominio, incluindo cavernas e expedicoes. O schema local e atualizado pelo Hibernate via `spring.jpa.hibernate.ddl-auto=update`.
+
+Em um banco novo, a carga inicial esta ativada por padrao e cria dados de exemplo e os usuarios `admin.demo`, `pesquisador.demo`, `consulta.demo` e `inativo.demo`, com a senha `CaveResearch@2026`. Use essas credenciais apenas em ambiente de demonstracao. Para desativar a carga, defina `APP_SEED_ENABLED=false` e configure `ADMIN_LOGIN` e `ADMIN_PASSWORD` para criar o primeiro administrador.
+
+A colecao [Postman](docs/demonstracao/caveresearch.postman_collection.json) e as [requisicoes HTTP](docs/demonstracao/caveresearch-demo.http) utilizam os dados de demonstracao. Execute os logins antes das operacoes protegidas. Para visualizar o SQL durante a demonstracao, defina `SPRING_JPA_SHOW_SQL=true` no ambiente da aplicacao.
+
+## Demonstracao pelo terminal
+
+Com PostgreSQL e API iniciados, instale GNU Make, Python 3 e curl e execute na raiz do projeto:
+
+```bash
+make ajuda
+make login
+make cavernas
+make expedicoes
+make filtros
+make permissoes
+make demo
+```
+
+Os comandos autenticam automaticamente com os usuarios da carga e exibem os resultados HTTP em JSON. `make permissoes` demonstra 401, 403, 400 e 404. `make demo` cria, lista, consulta, atualiza e remove uma caverna e uma expedicao de demonstracao. Se houver interrupcao ou erro durante o fluxo, os registros ja criados podem permanecer no banco; seus identificadores aparecem no terminal.
+
+Para usar outra porta ou credencial, informe, por exemplo, `make cavernas BASE_URL=http://localhost:18080 LOGIN=admin.demo SENHA=CaveResearch@2026`. Para alterar o executavel Python, use `PYTHON=python3` quando necessario. `make permissoes` tambem utiliza o usuario `consulta.demo` da carga inicial.
 
 ## Documentacao
 
@@ -187,7 +209,7 @@ Configure as variaveis de ambiente da aplicacao antes de inicia-la:
 - `ADMIN_LOGIN`: login do administrador inicial;
 - `ADMIN_PASSWORD`: senha inicial com pelo menos 12 caracteres e no maximo 72 bytes.
 
-O projeto considera um banco novo para criacao das tabelas pelo Hibernate. O administrador inicial e criado somente quando nao existem usuarios cadastrados. As senhas sao armazenadas com BCrypt. Defina essas variaveis no ambiente do processo Java; o arquivo `.env` do Docker Compose nao e carregado automaticamente pela aplicacao.
+O projeto considera um banco novo para criacao das tabelas pelo Hibernate. O administrador inicial e criado somente quando nao existem usuarios cadastrados. As senhas sao armazenadas com BCrypt. Defina essas variaveis no ambiente do processo Java; o arquivo `.env` do Docker Compose nao e carregado automaticamente pela aplicacao. A carga de demonstracao cria seus proprios usuarios quando ativada.
 
 Envie `POST /api/autenticacao/login` com `Content-Type: application/json`:
 
