@@ -1,5 +1,5 @@
 1 - Luca
-2 - 
+2 - Thatyane
 3 - Mariana
 
 # Tarefas
@@ -44,14 +44,14 @@ Os comentarios `TODO [1]`, `TODO [2]` e `TODO [3]` identificam os responsaveis. 
 
 ### 2
 
-- [ ] CRUD de expedicao e suas associacoes. Validar que os setores pertencem a caverna da expedicao e alinhar a criacao do plano de seguranca, marcado como obrigatorio no modelo.
-- [ ] Definir e testar a exclusao de expedicao: o modelo usa `cascade = ALL` e `orphanRemoval` para plano, autorizacao, relatorio, participacoes e coletas; movimentacoes nao usam cascade.
-- [ ] CRUD de participacao em expedicao.
-- [ ] CRUD de pesquisador.
-- [ ] CRUD de guia de espeleologia.
-- [ ] Consulta dinamica de expedicoes com Criteria API, quatro filtros e paginacao.
-- [ ] Preparar carga de dados reproduzivel e colecao de requisicoes para demonstracao. O `DatabaseSeeder` anterior ainda nao e executado automaticamente pelo Spring; incluir cenarios de usuarios e perfis distintos, associacoes e arquivos.
-- [ ] Explicar no relatorio a seguranca e o SQL da consulta Criteria.
+- [x] CRUD de expedicao e suas associacoes. Validar que os setores pertencem a caverna da expedicao e alinhar a criacao do plano de seguranca, marcado como obrigatorio no modelo.
+- [x] Definir e testar a exclusao de expedicao: o modelo usa `cascade = ALL` e `orphanRemoval` para plano, autorizacao, relatorio, participacoes e coletas; movimentacoes nao usam cascade.
+- [x] CRUD de participacao em expedicao.
+- [x] CRUD de pesquisador.
+- [x] CRUD de guia de espeleologia.
+- [x] Consulta dinamica de expedicoes com Criteria API, quatro filtros e paginacao.
+- [x] Preparar carga de dados reproduzivel e colecao de requisicoes para demonstracao. O `DatabaseSeeder` anterior ainda nao e executado automaticamente pelo Spring; incluir cenarios de usuarios e perfis distintos, associacoes e arquivos.
+- [x] Explicar no relatorio a seguranca e o SQL da consulta Criteria.
 
 ### 3
 

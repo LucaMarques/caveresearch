@@ -1,0 +1,279 @@
+{
+  "info": {
+    "name": "CaveResearch API - Demonstracao Completa",
+    "description": "Colecao de requisicoes para demonstracao da API CaveResearch com usuarios de perfis distintos (ADMINISTRADOR, PESQUISADOR, CONSULTA), CRUDs, associacoes, exclusao em cascata vs bloqueio de movimentacao e upload/download de arquivos PDF.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "tokenAdmin", "value": "" },
+    { "key": "tokenPesquisador", "value": "" },
+    { "key": "tokenConsulta", "value": "" },
+    { "key": "idExpedicaoCriada", "value": "5" },
+    { "key": "idPlanoCriado", "value": "5" }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticacao e Perfis (Seed)",
+      "item": [
+        {
+          "name": "1.1 Login ADMINISTRADOR (admin.demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set('tokenAdmin', json.accessToken); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/autenticacao/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin.demo\",\n  \"senha\": \"CaveResearch@2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.2 Login PESQUISADOR (pesquisador.demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set('tokenPesquisador', json.accessToken); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/autenticacao/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"pesquisador.demo\",\n  \"senha\": \"CaveResearch@2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.3 Login CONSULTA (consulta.demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.accessToken) { pm.collectionVariables.set('tokenConsulta', json.accessToken); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/autenticacao/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"consulta.demo\",\n  \"senha\": \"CaveResearch@2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "1.4 Login Conta INATIVA (401 Unauthorized)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/autenticacao/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"inativo.demo\",\n  \"senha\": \"CaveResearch@2026\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Controle de Acesso (401 / 403 / 200)",
+      "item": [
+        {
+          "name": "2.1 Sem Token (401 Unauthorized)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/expedicoes"
+          }
+        },
+        {
+          "name": "2.2 CONSULTA tentando POST em Pesquisadores (403 Forbidden)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenConsulta}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/pesquisadores",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Teste 403\",\n  \"cpf\": \"99999999901\",\n  \"dataNascimento\": \"1996-04-10\",\n  \"email\": \"bloqueado@caveresearch.local\",\n  \"telefone\": \"83999990001\",\n  \"situacaoAtiva\": true,\n  \"endereco\": {\n    \"logradouro\": \"Rua A\",\n    \"numero\": \"10\",\n    \"complemento\": \"Casa\",\n    \"bairro\": \"Centro\",\n    \"cidade\": \"Joao Pessoa\",\n    \"unidadeFederativa\": \"PB\",\n    \"cep\": \"58000000\"\n  },\n  \"registroInstitucional\": 99901,\n  \"areaPrincipalPesquisa\": \"Geologia\",\n  \"titulacao\": \"Mestrando\",\n  \"valorDiarioBolsa\": 150.00\n}"
+            }
+          }
+        },
+        {
+          "name": "2.3 ADMINISTRADOR listando Usuarios (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+            "url": "{{baseUrl}}/api/usuarios?page=0&size=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Expedicoes, Setores, Plano Obrigatorio e Exclusao",
+      "item": [
+        {
+          "name": "3.1 Listar Expedicoes Paginadas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenConsulta}}" }],
+            "url": "{{baseUrl}}/api/expedicoes?page=0&size=10&sort=idExpedicao,asc"
+          }
+        },
+        {
+          "name": "3.1.1 Consulta Dinamica Criteria API (4 Filtros + Paginacao)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenConsulta}}" }],
+            "url": "{{baseUrl}}/api/expedicoes/filtro?titulo=Grupo&situacao=EM_ANDAMENTO&idCaverna=1&inicioAPartirDe=2026-01-01T00:00:00&page=0&size=5"
+          }
+        },
+        {
+          "name": "3.2 Validar Setor de Outra Caverna (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenPesquisador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/expedicoes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"EXP-ERRO-SETOR\",\n  \"titulo\": \"Setor 3 na Caverna 1\",\n  \"objetivo\": \"Disparar erro 400 pois o setor 3 pertence a caverna 2.\",\n  \"inicioPrevisto\": \"2027-02-01T08:00:00\",\n  \"terminoPrevisto\": \"2027-02-03T18:00:00\",\n  \"orcamentoAprovado\": 4000.00,\n  \"custoRealizado\": 0.00,\n  \"quantidadeMaximaParticipantes\": 6,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelamentoEmergencial\": false,\n  \"idCaverna\": 1,\n  \"idsSetores\": [1, 3],\n  \"planoSeguranca\": {\n    \"procedimentosEvacuacao\": \"Evacuacao imediata.\",\n    \"pontoExternoEncontro\": \"Base 1\",\n    \"tempoMaximoSemComunicacaoHoras\": 2,\n    \"telefoneEmergencia\": \"193\",\n    \"necessitaEquipeMedica\": false\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "3.3 Cadastrar Expedicao com Plano Obrigatorio (201 Created)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.idExpedicao) { pm.collectionVariables.set('idExpedicaoCriada', json.idExpedicao); }",
+                  "if (json.idPlanoSeguranca) { pm.collectionVariables.set('idPlanoCriado', json.idPlanoSeguranca); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenPesquisador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/api/expedicoes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"EXP-2026-DEMO\",\n  \"titulo\": \"Expedicao Topografica Gruta do Cristal\",\n  \"objetivo\": \"Mapeamento dos setores Salao Principal e Galeria Umida.\",\n  \"inicioPrevisto\": \"2027-03-10T07:30:00\",\n  \"terminoPrevisto\": \"2027-03-12T19:00:00\",\n  \"orcamentoAprovado\": 6200.00,\n  \"custoRealizado\": 0.00,\n  \"quantidadeMaximaParticipantes\": 5,\n  \"situacao\": \"PLANEJADA\",\n  \"cancelamentoEmergencial\": false,\n  \"idCaverna\": 1,\n  \"idsSetores\": [1, 2],\n  \"planoSeguranca\": {\n    \"procedimentosEvacuacao\": \"Retorno pela corda fixa do Salao Principal.\",\n    \"pontoExternoEncontro\": \"Posto Externo Cristal\",\n    \"tempoMaximoSemComunicacaoHoras\": 3,\n    \"telefoneEmergencia\": \"193\",\n    \"necessitaEquipeMedica\": true\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "3.4 Excluir EXP-001 com Movimentacao (409 Conflict)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenPesquisador}}" }],
+            "url": "{{baseUrl}}/api/expedicoes/1"
+          }
+        },
+        {
+          "name": "3.5 Excluir EXP-004 em Cascata sem Movimentacao (204 No Content)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenPesquisador}}" }],
+            "url": "{{baseUrl}}/api/expedicoes/4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Participacoes, Pesquisadores e Guias",
+      "item": [
+        {
+          "name": "4.1 Listar Participacoes em Expedicao",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenConsulta}}" }],
+            "url": "{{baseUrl}}/api/participacoes-expedicao?page=0&size=10"
+          }
+        },
+        {
+          "name": "4.2 Listar Pesquisadores",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenConsulta}}" }],
+            "url": "{{baseUrl}}/api/pesquisadores?page=0&size=10"
+          }
+        },
+        {
+          "name": "4.3 Listar Guias de Espeleologia",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenConsulta}}" }],
+            "url": "{{baseUrl}}/api/guias-espeleologia?page=0&size=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Arquivos Binarios PDF",
+      "item": [
+        {
+          "name": "5.1 Baixar Mapa de Rota PDF (Plano 1)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenConsulta}}" }],
+            "url": "{{baseUrl}}/api/planos-seguranca/1/arquivo"
+          }
+        },
+        {
+          "name": "5.2 Baixar Autorizacao Ambiental PDF (Autorizacao 1)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenConsulta}}" }],
+            "url": "{{baseUrl}}/api/autorizacoes-ambientais/1/arquivo"
+          }
+        },
+        {
+          "name": "5.3 Baixar Relatorio Final PDF (Relatorio 1)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenConsulta}}" }],
+            "url": "{{baseUrl}}/api/relatorios-finais/1/arquivo"
+          }
+        }
+      ]
+    }
+  ]
+}
