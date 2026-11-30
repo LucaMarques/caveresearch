@@ -1,0 +1,441 @@
+### ============================================================================
+### COLECAO DE REQUISICOES PARA DEMONSTRACAO - CAVERESEARCH
+### Compativel com IntelliJ IDEA HTTP Client e VS Code REST Client
+###
+### Usuarios criados automaticamente pelo DatabaseSeeder:
+###   - admin.demo       (ADMINISTRADOR) | Senha: CaveResearch@2026
+###   - pesquisador.demo (PESQUISADOR)   | Senha: CaveResearch@2026
+###   - consulta.demo    (CONSULTA)      | Senha: CaveResearch@2026
+###   - inativo.demo     (INATIVO)       | Senha: CaveResearch@2026
+### ============================================================================
+
+@baseUrl = http://localhost:8080
+
+### 1.1 Login como ADMINISTRADOR (captura tokenAdmin)
+POST {{baseUrl}}/api/autenticacao/login
+Content-Type: application/json
+
+{
+  "login": "admin.demo",
+  "senha": "CaveResearch@2026"
+}
+
+> {%
+    client.global.set("tokenAdmin", response.body.accessToken);
+%}
+
+### 1.2 Login como PESQUISADOR (captura tokenPesquisador)
+POST {{baseUrl}}/api/autenticacao/login
+Content-Type: application/json
+
+{
+  "login": "pesquisador.demo",
+  "senha": "CaveResearch@2026"
+}
+
+> {%
+    client.global.set("tokenPesquisador", response.body.accessToken);
+%}
+
+### 1.3 Login como CONSULTA (captura tokenConsulta)
+POST {{baseUrl}}/api/autenticacao/login
+Content-Type: application/json
+
+{
+  "login": "consulta.demo",
+  "senha": "CaveResearch@2026"
+}
+
+> {%
+    client.global.set("tokenConsulta", response.body.accessToken);
+%}
+
+### 1.4 Tentativa de login com conta INATIVA (Retorna 401 Unauthorized)
+POST {{baseUrl}}/api/autenticacao/login
+Content-Type: application/json
+
+{
+  "login": "inativo.demo",
+  "senha": "CaveResearch@2026"
+}
+
+### ============================================================================
+### 2. CENARIOS DE SEGURANCA E PERFIS (401, 403, 200, Revogacao de Token)
+### ============================================================================
+
+### 2.1 Requisicao sem token (Retorna 401 Unauthorized)
+GET {{baseUrl}}/api/expedicoes
+
+### 2.2 Perfil CONSULTA listando expedicoes (Retorna 200 OK)
+GET {{baseUrl}}/api/expedicoes?page=0&size=10&sort=idExpedicao,asc
+Authorization: Bearer {{tokenConsulta}}
+
+### 2.3 Perfil CONSULTA tentando cadastrar pesquisador (Retorna 403 Forbidden)
+POST {{baseUrl}}/api/pesquisadores
+Authorization: Bearer {{tokenConsulta}}
+Content-Type: application/json
+
+{
+  "nome": "Tentativa Sem Permissao",
+  "cpf": "99999999901",
+  "dataNascimento": "1996-04-10",
+  "email": "bloqueado@caveresearch.local",
+  "telefone": "83999990001",
+  "situacaoAtiva": true,
+  "endereco": {
+    "logradouro": "Rua A",
+    "numero": "10",
+    "complemento": "Casa",
+    "bairro": "Centro",
+    "cidade": "Joao Pessoa",
+    "unidadeFederativa": "PB",
+    "cep": "58000000"
+  },
+  "registroInstitucional": 99901,
+  "areaPrincipalPesquisa": "Geologia",
+  "titulacao": "Mestrando",
+  "valorDiarioBolsa": 150.00
+}
+
+### 2.4 Perfil PESQUISADOR tentando gerenciar usuarios (Retorna 403 Forbidden)
+GET {{baseUrl}}/api/usuarios
+Authorization: Bearer {{tokenPesquisador}}
+
+### 2.5 Perfil ADMINISTRADOR listando usuarios (Retorna 200 OK)
+GET {{baseUrl}}/api/usuarios?page=0&size=10
+Authorization: Bearer {{tokenAdmin}}
+
+### ============================================================================
+### 3. CRUD DE PESQUISADOR (/api/pesquisadores)
+### ============================================================================
+
+### 3.1 Listar pesquisadores paginados (Seed ja traz 16 pesquisadores)
+GET {{baseUrl}}/api/pesquisadores?page=0&size=5&sort=nome,asc
+Authorization: Bearer {{tokenConsulta}}
+
+### 3.2 Buscar pesquisador por ID
+GET {{baseUrl}}/api/pesquisadores/1
+Authorization: Bearer {{tokenConsulta}}
+
+### 3.3 Cadastrar novo pesquisador (201 Created)
+POST {{baseUrl}}/api/pesquisadores
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: application/json
+
+{
+  "nome": "Dr. Henrique Albuquerque",
+  "cpf": "12345678901",
+  "dataNascimento": "1988-07-22",
+  "email": "henrique@caveresearch.local",
+  "telefone": "83991112233",
+  "situacaoAtiva": true,
+  "endereco": {
+    "logradouro": "Av. Epitacio Pessoa",
+    "numero": "1500",
+    "complemento": "Sala 402",
+    "bairro": "Tambau",
+    "cidade": "Joao Pessoa",
+    "unidadeFederativa": "PB",
+    "cep": "58039000"
+  },
+  "registroInstitucional": 20261,
+  "areaPrincipalPesquisa": "Espeleoclimatologia",
+  "titulacao": "Doutor",
+  "valorDiarioBolsa": 250.00
+}
+
+> {%
+    client.global.set("idPesquisadorCriado", response.body.idPessoa);
+%}
+
+### 3.4 Atualizar pesquisador recem-criado (200 OK)
+PUT {{baseUrl}}/api/pesquisadores/{{idPesquisadorCriado}}
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: application/json
+
+{
+  "nome": "Dr. Henrique Albuquerque",
+  "cpf": "12345678901",
+  "dataNascimento": "1988-07-22",
+  "email": "henrique.albuquerque@caveresearch.local",
+  "telefone": "83991112233",
+  "situacaoAtiva": true,
+  "endereco": {
+    "logradouro": "Av. Epitacio Pessoa",
+    "numero": "1500",
+    "complemento": "Sala 405",
+    "bairro": "Tambau",
+    "cidade": "Joao Pessoa",
+    "unidadeFederativa": "PB",
+    "cep": "58039000"
+  },
+  "registroInstitucional": 20261,
+  "areaPrincipalPesquisa": "Espeleoclimatologia Avancada",
+  "titulacao": "Pos-Doutor",
+  "valorDiarioBolsa": 280.00
+}
+
+### 3.5 Tentativa de excluir pesquisador do seed com coletas/participacoes (Retorna 409 Conflict)
+DELETE {{baseUrl}}/api/pesquisadores/1
+Authorization: Bearer {{tokenPesquisador}}
+
+### 3.6 Excluir pesquisador recem-criado sem vinculos (Retorna 204 No Content)
+DELETE {{baseUrl}}/api/pesquisadores/{{idPesquisadorCriado}}
+Authorization: Bearer {{tokenPesquisador}}
+
+### ============================================================================
+### 4. CRUD DE GUIA DE ESPELEOLOGIA (/api/guias-espeleologia)
+### ============================================================================
+
+### 4.1 Listar guias de espeleologia (Seed traz 3 guias)
+GET {{baseUrl}}/api/guias-espeleologia?page=0&size=10
+Authorization: Bearer {{tokenConsulta}}
+
+### 4.2 Cadastrar novo guia de espeleologia (201 Created)
+POST {{baseUrl}}/api/guias-espeleologia
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: application/json
+
+{
+  "nome": "Marcos Espeleologo",
+  "cpf": "98765432109",
+  "dataNascimento": "1992-03-14",
+  "email": "marcos.guia@caveresearch.local",
+  "telefone": "83988776655",
+  "situacaoAtiva": true,
+  "endereco": {
+    "logradouro": "Rua da Serra",
+    "numero": "45",
+    "complemento": "Terreo",
+    "bairro": "Centro",
+    "cidade": "Cabaceiras",
+    "unidadeFederativa": "PB",
+    "cep": "58480000"
+  },
+  "numeroCredencial": 2050,
+  "nivelCertificacao": "Mestre em Resgate Vertical",
+  "dataValidadeCertificacao": "2029-12-31",
+  "qtdExpedicoesConcluidas": 34
+}
+
+> {%
+    client.global.set("idGuiaCriado", response.body.idPessoa);
+%}
+
+### 4.3 Atualizar guia recem-criado (200 OK)
+PUT {{baseUrl}}/api/guias-espeleologia/{{idGuiaCriado}}
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: application/json
+
+{
+  "nome": "Marcos Espeleologo Senior",
+  "cpf": "98765432109",
+  "dataNascimento": "1992-03-14",
+  "email": "marcos.guia@caveresearch.local",
+  "telefone": "83988776655",
+  "situacaoAtiva": true,
+  "endereco": {
+    "logradouro": "Rua da Serra",
+    "numero": "45",
+    "complemento": "Terreo",
+    "bairro": "Centro",
+    "cidade": "Cabaceiras",
+    "unidadeFederativa": "PB",
+    "cep": "58480000"
+  },
+  "numeroCredencial": 2050,
+  "nivelCertificacao": "Instrutor Chefe",
+  "dataValidadeCertificacao": "2030-12-31",
+  "qtdExpedicoesConcluidas": 35
+}
+
+### 4.4 Excluir guia recem-criado sem vinculos (204 No Content)
+DELETE {{baseUrl}}/api/guias-espeleologia/{{idGuiaCriado}}
+Authorization: Bearer {{tokenPesquisador}}
+
+### ============================================================================
+### 5. CRUD DE EXPEDICAO, VALIDACAO DE SETORES, PLANO OBRIGATORIO E EXCLUSAO
+### ============================================================================
+
+### 5.1 Listar expedicoes do seed (EXP-001, EXP-002, EXP-003, EXP-004)
+GET {{baseUrl}}/api/expedicoes?page=0&size=10&sort=idExpedicao,asc
+Authorization: Bearer {{tokenConsulta}}
+
+### 5.1.1 Consulta Dinamica com Criteria API (combinando os 4 filtros + paginacao)
+GET {{baseUrl}}/api/expedicoes/filtro?titulo=Grupo&situacao=EM_ANDAMENTO&idCaverna=1&inicioAPartirDe=2026-01-01T00:00:00&page=0&size=5
+Authorization: Bearer {{tokenConsulta}}
+
+### 5.1.2 Consulta Dinamica com Criteria API (filtrando apenas por caverna e titulo parcial)
+GET {{baseUrl}}/api/expedicoes/filtro?titulo=Ametista&idCaverna=1&page=0&size=5
+Authorization: Bearer {{tokenConsulta}}
+
+### 5.2 Buscar detalhes da EXP-001 (ID 1)
+GET {{baseUrl}}/api/expedicoes/1
+Authorization: Bearer {{tokenConsulta}}
+
+### 5.3 Tentativa de criar expedicao na Caverna 1 com o Setor 3 (que pertence a Caverna 2) -> Retorna 400 Bad Request
+POST {{baseUrl}}/api/expedicoes
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: application/json
+
+{
+  "codigo": "EXP-INVALIDA-SETOR",
+  "titulo": "Expedicao com Setor de Outra Caverna",
+  "objetivo": "Testar validacao de pertencimento do setor a caverna da expedicao.",
+  "inicioPrevisto": "2027-02-01T08:00:00",
+  "terminoPrevisto": "2027-02-03T18:00:00",
+  "orcamentoAprovado": 4000.00,
+  "custoRealizado": 0.00,
+  "quantidadeMaximaParticipantes": 6,
+  "situacao": "PLANEJADA",
+  "cancelamentoEmergencial": false,
+  "idCaverna": 1,
+  "idsSetores": [1, 3],
+  "planoSeguranca": {
+    "procedimentosEvacuacao": "Evacuacao imediata pela entrada principal.",
+    "pontoExternoEncontro": "Acampamento Base 1",
+    "tempoMaximoSemComunicacaoHoras": 2,
+    "telefoneEmergencia": "193",
+    "necessitaEquipeMedica": false
+  }
+}
+
+### 5.4 Cadastrar nova expedicao valida com setores da Caverna 1 e Plano de Seguranca obrigatorio (201 Created)
+POST {{baseUrl}}/api/expedicoes
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: application/json
+
+{
+  "codigo": "EXP-2026-DEMO",
+  "titulo": "Expedicao Topografica Gruta do Cristal",
+  "objetivo": "Mapeamento a laser dos setores Salao Principal e Galeria Umida.",
+  "inicioPrevisto": "2027-03-10T07:30:00",
+  "terminoPrevisto": "2027-03-12T19:00:00",
+  "orcamentoAprovado": 6200.00,
+  "custoRealizado": 0.00,
+  "quantidadeMaximaParticipantes": 5,
+  "situacao": "PLANEJADA",
+  "cancelamentoEmergencial": false,
+  "idCaverna": 1,
+  "idsSetores": [1, 2],
+  "planoSeguranca": {
+    "procedimentosEvacuacao": "Retorno pela corda fixa do Salao Principal.",
+    "pontoExternoEncontro": "Posto de Apoio Externo Cristal",
+    "tempoMaximoSemComunicacaoHoras": 3,
+    "telefoneEmergencia": "193",
+    "necessitaEquipeMedica": true
+  }
+}
+
+> {%
+    client.global.set("idExpedicaoCriada", response.body.idExpedicao);
+    client.global.set("idPlanoCriado", response.body.idPlanoSeguranca);
+%}
+
+### 5.5 Tentativa de excluir EXP-001 (ID 1) que possui MovimentacaoEquipamento (sem cascade) -> Retorna 409 Conflict
+DELETE {{baseUrl}}/api/expedicoes/1
+Authorization: Bearer {{tokenPesquisador}}
+
+### 5.6 Excluir EXP-004 (ID 4) que possui Plano, Autorizacao, Relatorio, Participacoes e Coletas/Amostras (todos com cascade=ALL e orphanRemoval), mas SEM movimentacao -> Retorna 204 No Content
+DELETE {{baseUrl}}/api/expedicoes/4
+Authorization: Bearer {{tokenPesquisador}}
+
+### ============================================================================
+### 6. CRUD DE PARTICIPACAO EM EXPEDICAO (/api/participacoes-expedicao)
+### ============================================================================
+
+### 6.1 Listar participacoes paginadas
+GET {{baseUrl}}/api/participacoes-expedicao?page=0&size=10
+Authorization: Bearer {{tokenConsulta}}
+
+### 6.2 Inscrever Pesquisadora Thatyane (ID 3) na nova expedicao criada (201 Created)
+POST {{baseUrl}}/api/participacoes-expedicao
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: application/json
+
+{
+  "idExpedicao": {{idExpedicaoCriada}},
+  "idPessoa": 3,
+  "papel": "COORDENADOR",
+  "dataConfirmacao": "2026-11-30",
+  "valorDiaria": 150.00,
+  "quantidadePrevistaDias": 3,
+  "presencaConfirmada": true,
+  "observacoes": "Coordenadora cientifica da expedicao demo"
+}
+
+> {%
+    client.global.set("idParticipacaoCriada", response.body.idParticipacaoExpedicao);
+%}
+
+### 6.3 Tentativa de inscrever a mesma pessoa duas vezes na mesma expedicao (Retorna 409 Conflict)
+POST {{baseUrl}}/api/participacoes-expedicao
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: application/json
+
+{
+  "idExpedicao": {{idExpedicaoCriada}},
+  "idPessoa": 3,
+  "papel": "PESQUISADOR",
+  "dataConfirmacao": "2026-11-30",
+  "valorDiaria": 150.00,
+  "quantidadePrevistaDias": 3,
+  "presencaConfirmada": true,
+  "observacoes": "Duplicada"
+}
+
+### 6.4 Atualizar dados da participacao (200 OK)
+PUT {{baseUrl}}/api/participacoes-expedicao/{{idParticipacaoCriada}}
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: application/json
+
+{
+  "idExpedicao": {{idExpedicaoCriada}},
+  "idPessoa": 3,
+  "papel": "COORDENADOR",
+  "dataConfirmacao": "2026-11-30",
+  "valorDiaria": 180.00,
+  "quantidadePrevistaDias": 4,
+  "presencaConfirmada": true,
+  "observacoes": "Diaria e quantidade de dias atualizadas"
+}
+
+### 6.5 Excluir participacao criada (204 No Content)
+DELETE {{baseUrl}}/api/participacoes-expedicao/{{idParticipacaoCriada}}
+Authorization: Bearer {{tokenPesquisador}}
+
+### ============================================================================
+### 7. ARQUIVOS PDF (DOWNLOAD DO SEED E UPLOAD MULTIPART)
+### ============================================================================
+
+### 7.1 Listar planos de seguranca sem carregar bytes @Lob (possuiArquivo = true para EXP-001 e EXP-002)
+GET {{baseUrl}}/api/planos-seguranca?page=0&size=10
+Authorization: Bearer {{tokenConsulta}}
+
+### 7.2 Baixar PDF do Mapa de Rota do Plano de Seguranca 1 (Criado pelo DatabaseSeeder)
+GET {{baseUrl}}/api/planos-seguranca/1/arquivo
+Authorization: Bearer {{tokenConsulta}}
+
+### 7.3 Baixar PDF da Autorizacao Ambiental 1 (Criado pelo DatabaseSeeder)
+GET {{baseUrl}}/api/autorizacoes-ambientais/1/arquivo
+Authorization: Bearer {{tokenConsulta}}
+
+### 7.4 Baixar PDF do Relatorio Final 1 (Criado pelo DatabaseSeeder)
+GET {{baseUrl}}/api/relatorios-finais/1/arquivo
+Authorization: Bearer {{tokenConsulta}}
+
+### 7.5 Enviar arquivo PDF via multipart/form-data para o Plano da nova expedicao (204 No Content)
+PUT {{baseUrl}}/api/planos-seguranca/{{idPlanoCriado}}/arquivo
+Authorization: Bearer {{tokenPesquisador}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="arquivo"; filename="exemplo.pdf"
+Content-Type: application/pdf
+
+< ./exemplo.pdf
+--WebAppBoundary--
+
+### 7.6 Baixar o PDF recem-enviado do Plano da nova expedicao (200 OK)
+GET {{baseUrl}}/api/planos-seguranca/{{idPlanoCriado}}/arquivo
+Authorization: Bearer {{tokenConsulta}}

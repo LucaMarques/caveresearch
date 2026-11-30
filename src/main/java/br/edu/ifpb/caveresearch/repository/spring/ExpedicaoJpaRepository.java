@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface ExpedicaoJpaRepository extends JpaRepository<Expedicao, Long> {
+public interface ExpedicaoJpaRepository extends JpaRepository<Expedicao, Long>, ExpedicaoJpaRepositoryCustom {
   boolean existsByCodigo(String codigo);
 
   boolean existsByCodigoAndIdExpedicaoNot(String codigo, Long idExpedicao);
@@ -19,4 +19,4 @@ public interface ExpedicaoJpaRepository extends JpaRepository<Expedicao, Long> {
 
   @EntityGraph(attributePaths = {"caverna", "planoSeguranca", "setores"})
   Optional<Expedicao> findComAssociacoesByIdExpedicao(Long idExpedicao);
-}    // TODO [2]: Criar fragmento customizado com Criteria API e filtros dinamicos.
+}

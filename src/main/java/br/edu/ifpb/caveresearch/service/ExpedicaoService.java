@@ -1,5 +1,6 @@
 package br.edu.ifpb.caveresearch.service;
 
+import br.edu.ifpb.caveresearch.dto.expedicao.ExpedicaoFiltroRequest;
 import br.edu.ifpb.caveresearch.dto.expedicao.ExpedicaoRequest;
 import br.edu.ifpb.caveresearch.dto.expedicao.ExpedicaoResponse;
 import br.edu.ifpb.caveresearch.exception.ConflictException;
@@ -7,7 +8,9 @@ import br.edu.ifpb.caveresearch.exception.InvalidDataException;
 import br.edu.ifpb.caveresearch.exception.ResourceNotFoundException;
 import br.edu.ifpb.caveresearch.mapper.ExpedicaoMapper;
 import br.edu.ifpb.caveresearch.model.entity.Caverna;
+import br.edu.ifpb.caveresearch.model.entity.ColetaCientifica;
 import br.edu.ifpb.caveresearch.model.entity.Expedicao;
+import br.edu.ifpb.caveresearch.model.entity.ParticipacaoExpedicao;
 import br.edu.ifpb.caveresearch.model.entity.PlanoSeguranca;
 import br.edu.ifpb.caveresearch.model.entity.SetorPesquisa;
 import br.edu.ifpb.caveresearch.repository.spring.CavernaJpaRepository;
@@ -78,6 +81,11 @@ public class ExpedicaoService {
   }
 
   @Transactional(readOnly = true)
+  public Page<ExpedicaoResponse> buscarComFiltros(ExpedicaoFiltroRequest filtro, Pageable pageable) {
+    return repository.buscarComFiltros(filtro, pageable).map(mapper::toDTO);
+  }
+
+  @Transactional(readOnly = true)
   public ExpedicaoResponse buscarPorId(Long id) {
     Expedicao expedicao = repository.findComAssociacoesByIdExpedicao(id)
         .orElseThrow(() -> new ResourceNotFoundException("Expedição não encontrada: " + id));
@@ -134,6 +142,21 @@ public class ExpedicaoService {
 
     if (movimentacaoRepository.existsByExpedicaoIdExpedicao(id)) {
       throw new ConflictException("Não é possível excluir a expedição pois existem movimentações de equipamentos vinculadas");
+    }
+
+    for (ParticipacaoExpedicao participacao : expedicao.getParticipacoes()) {
+      if (participacao.getPessoa() != null) {
+        participacao.getPessoa().getParticipacoes().remove(participacao);
+      }
+    }
+
+    for (ColetaCientifica coleta : expedicao.getColetas()) {
+      if (coleta.getPesquisadorResponsavel() != null) {
+        coleta.getPesquisadorResponsavel().getColetaCientificas().remove(coleta);
+      }
+      if (coleta.getSetor() != null) {
+        coleta.getSetor().getColetas().remove(coleta);
+      }
     }
 
     for (SetorPesquisa setor : new ArrayList<>(expedicao.getSetores())) {

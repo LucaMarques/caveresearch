@@ -1,5 +1,6 @@
 package br.edu.ifpb.caveresearch.controller;
 
+import br.edu.ifpb.caveresearch.dto.expedicao.ExpedicaoFiltroRequest;
 import br.edu.ifpb.caveresearch.dto.expedicao.ExpedicaoRequest;
 import br.edu.ifpb.caveresearch.dto.expedicao.ExpedicaoResponse;
 import br.edu.ifpb.caveresearch.exception.ErrorResponse;
@@ -71,6 +72,20 @@ public class ExpedicaoController {
       @ParameterObject @PageableDefault(size = 10, sort = "idExpedicao") Pageable pageable
   ) {
     return ResponseEntity.ok(service.listar(pageable));
+  }
+
+  @GetMapping("/filtro")
+  @PreAuthorize("hasAnyRole('CONSULTA', 'PESQUISADOR', 'ADMINISTRADOR')")
+  @Operation(
+      summary = "Consultar expedicoes dinamicamente com Criteria API, 4 filtros opcionais e paginacao",
+      description = "Filtra opcionalmente por titulo parcial, situacao, idCaverna e inicioAPartirDe."
+  )
+  @ApiResponse(responseCode = "200", description = "Consulta dinamica executada com sucesso")
+  public ResponseEntity<Page<ExpedicaoResponse>> filtrar(
+      @ParameterObject ExpedicaoFiltroRequest filtro,
+      @ParameterObject @PageableDefault(size = 10) Pageable pageable
+  ) {
+    return ResponseEntity.ok(service.buscarComFiltros(filtro, pageable));
   }
 
   @GetMapping("/{id}")
