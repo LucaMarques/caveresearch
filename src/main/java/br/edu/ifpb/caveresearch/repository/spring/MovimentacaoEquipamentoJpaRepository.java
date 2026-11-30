@@ -4,5 +4,7 @@ import br.edu.ifpb.caveresearch.model.entity.MovimentacaoEquipamento;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MovimentacaoEquipamentoJpaRepository extends JpaRepository<MovimentacaoEquipamento, Long> {
-    // TODO [3]: Adicionar consultas necessarias para MovimentacaoEquipamento.
+  boolean existsByExpedicaoIdExpedicao(Long idExpedicao);
+
+  boolean existsByPessoaResponsavelIdPessoa(Long idPessoa);
 }

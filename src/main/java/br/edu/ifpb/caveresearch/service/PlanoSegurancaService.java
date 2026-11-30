@@ -59,7 +59,12 @@ public class PlanoSegurancaService {
 
     @Transactional
     public void excluir(Long id) {
-        repository.delete(encontrar(id));
+        PlanoSeguranca entidade = encontrar(id);
+        if (entidade.getExpedicao() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Plano de seguranca e obrigatorio para a expedicao vinculada e so pode ser removido junto com ela");
+        }
+        repository.delete(entidade);
         repository.flush();
     }
 
