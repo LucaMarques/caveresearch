@@ -73,6 +73,13 @@ public class ColetaCientificaController {
                     )
             ),
             @ApiResponse(
+                    responseCode = "404",
+                    description = "Pesquisador, setor ou expedição não encontrado",
+                    content = @Content(
+                            schema = @Schema(implementation = ErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
                     responseCode = "409",
                     description = "Conflito no cadastro de coleta científica",
                     content = @Content(
@@ -148,7 +155,7 @@ public class ColetaCientificaController {
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Coleta científica não encontrada",
+                    description = "Coleta científica,pesquisador, setor ou expedição não encontrada",
                     content = @Content(
                             schema = @Schema(implementation = ErrorResponse.class)
                     )
