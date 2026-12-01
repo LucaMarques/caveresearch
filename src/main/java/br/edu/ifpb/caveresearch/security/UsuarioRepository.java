@@ -1,7 +1,5 @@
 package br.edu.ifpb.caveresearch.security;
 
-// TODO [3]: Implementar gerenciamento de usuarios e perfis para administradores.
-
 import java.util.Optional;
 import java.util.List;
 import jakarta.persistence.LockModeType;
