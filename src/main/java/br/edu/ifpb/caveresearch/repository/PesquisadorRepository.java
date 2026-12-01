@@ -38,7 +38,6 @@ public class PesquisadorRepository {
         return consulta.getResultList();
     }
 
-    // Lista todos os pesquisadores por area
     public static void listarPesquisador(EntityManager em, String area) {
         List<Pesquisador> pesquisadorList = new PesquisadorRepository(em).buscarPorArea(area);
         for (Pesquisador p : pesquisadorList) {
@@ -46,7 +45,6 @@ public class PesquisadorRepository {
         }
     }
 
-    // Lista pesquisadores que fizeram coletas
     public static void pesquisadoresColetas(EntityManager em) {
         List<Pesquisador> listaPesquisadores = new PesquisadorRepository(em).buscarComColetas();
 

@@ -214,10 +214,8 @@ class ExpedicaoExclusaoTest {
         idColeta
     )).idAmostra();
 
-    // Executa a exclusao da expedicao
     expedicaoService.excluir(idExpedicao);
 
-    // Verifica que a expedicao e todos os dependentes com cascade=ALL e orphanRemoval foram removidos
     assertFalse(expedicaoRepository.existsById(idExpedicao));
     assertFalse(planoRepository.existsById(idPlano));
     assertFalse(autorizacaoRepository.existsById(idAutorizacao));
@@ -226,7 +224,6 @@ class ExpedicaoExclusaoTest {
     assertFalse(coletaRepository.existsById(idColeta));
     assertFalse(amostraRepository.existsById(idAmostra));
 
-    // Verifica que as entidades independentes (Caverna, SetorPesquisa, Pesquisador) continuam existindo
     assertTrue(cavernaRepository.existsById(caverna.getIdCaverna()));
     assertTrue(setorRepository.existsById(setor.getIdSetor()));
     assertTrue(pesquisadorRepository.existsById(pesquisador.getIdPessoa()));
@@ -278,16 +275,13 @@ class ExpedicaoExclusaoTest {
         pesquisador.getIdPessoa()
     )).idMovimentacao();
 
-    // Tentar excluir com movimentacao vinculada deve lancar ConflictException (409)
     ConflictException erro = assertThrows(ConflictException.class, () -> expedicaoService.excluir(idExpedicao));
     assertTrue(erro.getMessage().toLowerCase().contains("movimenta"));
 
-    // Expedicao, plano e movimentacao continuam no banco
     assertTrue(expedicaoRepository.existsById(idExpedicao));
     assertTrue(planoRepository.existsById(idPlano));
     assertTrue(movimentacaoRepository.existsById(idMovimentacao));
 
-    // Apos remover a movimentacao, a exclusao da expedicao deve funcionar normalmente
     movimentacaoService.delete(idMovimentacao);
     assertFalse(movimentacaoRepository.existsById(idMovimentacao));
 
@@ -391,7 +385,6 @@ class ExpedicaoExclusaoTest {
         planoPadrao
     ));
 
-    // Combina os 4 filtros simultaneamente: titulo parcial, situacao, idCaverna e inicioAPartirDe
     ExpedicaoFiltroRequest filtroCompleto = new ExpedicaoFiltroRequest(
         "cristal",
         SituacaoExpedicao.EM_ANDAMENTO,
@@ -403,7 +396,6 @@ class ExpedicaoExclusaoTest {
     assertEquals(1, pagina.getTotalElements());
     assertEquals(expAlvo.idExpedicao(), pagina.getContent().getFirst().idExpedicao());
 
-    // Testa filtro apenas por caverna com paginacao (tamanho 1 por pagina -> total 2 elementos, 2 paginas)
     ExpedicaoFiltroRequest filtroPorCaverna = new ExpedicaoFiltroRequest(
         null, null, caverna1.getIdCaverna(), null
     );

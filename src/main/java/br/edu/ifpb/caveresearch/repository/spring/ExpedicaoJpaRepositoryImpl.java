@@ -31,7 +31,6 @@ public class ExpedicaoJpaRepositoryImpl implements ExpedicaoJpaRepositoryCustom 
   public Page<Expedicao> buscarComFiltros(ExpedicaoFiltroRequest filtro, Pageable pageable) {
     CriteriaBuilder cb = entityManager.getCriteriaBuilder();
 
-    // 1. Consulta principal paginada (com fetch de caverna e planoSeguranca para evitar N+1)
     CriteriaQuery<Expedicao> query = cb.createQuery(Expedicao.class);
     Root<Expedicao> expedicao = query.from(Expedicao.class);
     expedicao.fetch("caverna", JoinType.INNER);
@@ -54,7 +53,6 @@ public class ExpedicaoJpaRepositoryImpl implements ExpedicaoJpaRepositoryCustom 
     typedQuery.setMaxResults(pageable.getPageSize());
     List<Expedicao> conteudo = typedQuery.getResultList();
 
-    // 2. Consulta de contagem total (COUNT) para a paginacao
     CriteriaQuery<Long> countQuery = cb.createQuery(Long.class);
     Root<Expedicao> countRoot = countQuery.from(Expedicao.class);
     countQuery.select(cb.count(countRoot));
@@ -78,23 +76,19 @@ public class ExpedicaoJpaRepositoryImpl implements ExpedicaoJpaRepositoryCustom 
       return predicates;
     }
 
-    // Filtro 1: Titulo parcial (LIKE ignorando maiusculas/minusculas)
     if (filtro.titulo() != null && !filtro.titulo().isBlank()) {
       String padrao = "%" + filtro.titulo().trim().toLowerCase() + "%";
       predicates.add(cb.like(cb.lower(expedicao.get("titulo")), padrao));
     }
 
-    // Filtro 2: Situacao da expedicao (igualdade com Enum)
     if (filtro.situacao() != null) {
       predicates.add(cb.equal(expedicao.get("situacao"), filtro.situacao()));
     }
 
-    // Filtro 3: ID da Caverna (navegacao pelo relacionamento ManyToOne)
     if (filtro.idCaverna() != null) {
       predicates.add(cb.equal(expedicao.get("caverna").get("idCaverna"), filtro.idCaverna()));
     }
 
-    // Filtro 4: Data/hora de inicio previsto a partir de (>=)
     if (filtro.inicioAPartirDe() != null) {
       predicates.add(cb.greaterThanOrEqualTo(expedicao.get("inicioPrevisto"), filtro.inicioAPartirDe()));
     }
